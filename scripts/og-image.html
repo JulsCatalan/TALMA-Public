@@ -1,0 +1,50 @@
+<!doctype html>
+<!--
+  El origen de public/og-image.png: la imagen que sale al compartir el enlace en
+  WhatsApp, LinkedIn o X (la anuncian las metas og:image y twitter:image de
+  index.html). Hecha el 24-nov-2026: antes la meta apuntaba a un archivo que no
+  existía y el enlace salía sin imagen.
+
+  Para regenerarla (si cambia el titular del hero o el logo): abrir este archivo
+  en Chrome, DevTools → «Toggle device toolbar» a 1200 × 630 → menú ⋮ →
+  «Capture screenshot», y guardar encima de public/og-image.png.
+
+  · El titular es el del hero, y la frase, la de og:description.
+  · NO dice «gratis»: las redes guardan la imagen en caché durante meses, y una
+    promesa de precio aquí sobreviviría a un cambio de catálogo.
+  · Las pastillas llevan los colores de RECORD_TYPE en theme/semantics.ts.
+--><html lang="es"><head><meta charset="utf-8">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@500;600;700&family=Inter:opsz,wght@14..32,400..600&display=block">
+<style>
+  /* Los valores de Tailwind v4 y de index.css/semantics.ts, escritos aquí porque esto es solo una foto. */
+  :root{--navy:#002D56;--n950:oklch(14.5% 0 0);--n700:oklch(37.1% 0 0);--n500:oklch(55.6% 0 0)}
+  *{margin:0;box-sizing:border-box}
+  html,body{width:1200px;height:630px}
+  body{background:linear-gradient(to bottom,rgb(0 45 86/.05),#fff 70%);font-family:Inter,sans-serif;position:relative;overflow:hidden}
+  .wrap{position:absolute;inset:0 0 14px;padding:64px 80px 0;display:flex;flex-direction:column}
+  .brand{display:flex;align-items:center;gap:16px}
+  .brand span.mark{width:56px;height:56px;border-radius:11px;overflow:hidden;background:var(--navy);display:block}
+  .brand img{width:100%;height:100%;object-fit:contain;display:block}
+  .brand b{font-family:Geist,sans-serif;font-weight:700;font-size:30px;letter-spacing:-.025em;color:var(--navy)}
+  h1{margin-top:52px;font-family:Geist,sans-serif;font-weight:600;font-size:84px;line-height:.98;letter-spacing:-.055em;color:var(--n950);text-wrap:balance;max-width:1040px}
+  p{margin-top:26px;font-size:26px;line-height:1.4;color:var(--n700);max-width:900px;text-wrap:balance}
+  .foot{margin-top:auto;padding-bottom:50px;display:flex;align-items:center;justify-content:space-between}
+  .tags{display:flex;gap:12px}
+  .tag{height:40px;padding:0 16px;border-radius:7px;display:inline-flex;align-items:center;font-weight:600;font-size:20px}
+  .c{background:oklch(96.9% .016 293.756);color:oklch(49.1% .27 292.581)}
+  .g{background:oklch(98.4% .019 200.873);color:oklch(52% .105 223.128)}
+  .s{background:oklch(97.9% .021 166.113);color:oklch(50.8% .118 165.612)}
+  .url{font-family:Geist,sans-serif;font-weight:500;font-size:24px;color:var(--n500);letter-spacing:-.01em}
+  .bar{position:absolute;left:0;right:0;bottom:0;height:14px;background:var(--navy)}
+</style></head><body>
+<div class="wrap">
+  <div class="brand"><span class="mark"><img src="../public/logo-talma.png"></span><b>TALMA TECH</b></div>
+  <h1>Quejas, sugerencias y denuncias, en un solo lugar.</h1>
+  <p>Reportes anónimos, seguimiento de cada caso y el canal que pide la NOM-035.</p>
+  <div class="foot">
+    <div class="tags"><span class="tag c">Denuncia</span><span class="tag g">Queja</span><span class="tag s">Sugerencia</span></div>
+    <span class="url">talmatech.com</span>
+  </div>
+</div>
+<div class="bar"></div>
+</body></html>

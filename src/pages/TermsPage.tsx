@@ -1,38 +1,8 @@
 // src/pages/TermsPage.tsx
-// Requires: framer-motion, lucide-react, react-router-dom
-
-import { useRef } from "react";
-import { Link } from "react-router-dom";
-import { motion, useInView } from "framer-motion";
-import type { Variants } from "framer-motion";
-import Footer from "../components/shared/Footer";
-import Navbar from "../components/shared/Navbar";
-
-// ─── Smooth scroll ────────────────────────────────────────────────────────────
-
-function smoothScrollTo(id: string) {
-  const el = document.getElementById(id);
-  if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
-}
-
-// ─── Animation helpers ────────────────────────────────────────────────────────
-
-const fadeUp: Variants = {
-  hidden: { opacity: 0, y: 24 },
-  visible: (i = 0) => ({
-    opacity: 1,
-    y: 0,
-    transition: { duration: 0.55, delay: i * 0.1, ease: [0.22, 1, 0.36, 1] },
-  }),
-};
-
-function useSection() {
-  const ref = useRef(null);
-  const inView = useInView(ref, { once: true, margin: "-80px" });
-  return { ref, inView };
-}
-
-// ─── Index ────────────────────────────────────────────────────────────────────
+// Términos y condiciones. El TEXTO lo redactó un abogado: no se cambia ni una
+// palabra. El formato vive en components/legal/LegalLayout.tsx.
+import { Link } from 'react-router-dom';
+import LegalLayout, { AlphaItem, AlphaList, InfoBox, Para, SectionHeading, SubHeading } from '../components/legal/LegalLayout';
 
 const sections = [
   { id: "introduccion", label: "1. Introducción" },
@@ -52,151 +22,16 @@ const sections = [
   { id: "disposiciones", label: "15. Disposiciones finales" },
 ];
 
-// ─── Sub-components ───────────────────────────────────────────────────────────
-
-function SectionHeading({ number, title }: { number: string; title: string }) {
+export default function TermsPage() {
   return (
-    <div className="flex items-center gap-3 mb-5">
-      <span className="text-xs font-medium text-brand-blue shrink-0">{number}.</span>
-      <h2 className="text-xl font-semibold text-black">{title}</h2>
-    </div>
-  );
-}
-
-function SubHeading({ children }: { children: React.ReactNode }) {
-  return <h3 className="text-base font-semibold text-black mb-2 mt-5 first:mt-0">{children}</h3>;
-}
-
-function Para({ children, small }: { children: React.ReactNode; small?: boolean }) {
-  return (
-    <p className={`${small ? "text-sm" : "text-base"} text-gray-600 leading-relaxed font-light mb-3 last:mb-0`}>
-      {children}
-    </p>
-  );
-}
-
-function AlphaItem({ letter, children }: { letter: string; children: React.ReactNode }) {
-  return (
-    <p className="text-gray-700 text-base font-light leading-relaxed">
-      <span className="font-medium">{letter})</span>{" "}{children}
-    </p>
-  );
-}
-
-function InfoBox({ children }: { children: React.ReactNode }) {
-  return (
-    <div className="border border-gray-100 bg-gray-50 p-5 my-4 space-y-2">
-      {children}
-    </div>
-  );
-}
-
-// ─── Hero ─────────────────────────────────────────────────────────────────────
-
-function HeroSection() {
-  return (
-    <section className="pt-32 pb-16 px-6 lg:px-8 bg-black relative overflow-hidden">
-      <div className="absolute inset-0 opacity-5">
-        <div
-          className="absolute inset-0"
-          style={{
-            backgroundImage:
-              "repeating-linear-gradient(0deg, transparent, transparent 39px, #fff 39px, #fff 40px), repeating-linear-gradient(90deg, transparent, transparent 39px, #fff 39px, #fff 40px)",
-          }}
-        />
-      </div>
-      <div className="absolute top-0 right-0 w-1/3 h-full bg-brand-blue/5 -skew-x-6 origin-top-right pointer-events-none" />
-
-      <div className="max-w-7xl mx-auto relative">
-        <motion.div
-          variants={fadeUp}
-          initial="hidden"
-          animate="visible"
-          className="text-xs font-medium text-brand-blue uppercase tracking-widest mb-5"
-        >
-          Legal
-        </motion.div>
-
-        <motion.h1
-          variants={fadeUp}
-          custom={1}
-          initial="hidden"
-          animate="visible"
-          className="text-4xl lg:text-5xl font-semibold text-white leading-tight max-w-3xl mb-4"
-        >
-          Términos y Condiciones{" "}
-          <span className="text-brand-blue">de Uso de Talma Tech</span>
-        </motion.h1>
-
-        <motion.p
-          variants={fadeUp}
-          custom={2}
-          initial="hidden"
-          animate="visible"
-          className="text-sm text-gray-500 font-light mb-6"
-        >
-          Última actualización: 9/02/2026
-        </motion.p>
-
-        <motion.div
-          variants={fadeUp}
-          custom={3}
-          initial="hidden"
-          animate="visible"
-          className="w-16 h-px bg-brand-blue"
-        />
-      </div>
-    </section>
-  );
-}
-
-// ─── Content ──────────────────────────────────────────────────────────────────
-
-function ContentSection() {
-  const { ref, inView } = useSection();
-
-  return (
-    <section ref={ref} className="py-16 px-6 lg:px-8 bg-white">
-      <div className="max-w-7xl mx-auto">
-        <div className="grid lg:grid-cols-12 gap-12">
-
-          {/* Sticky sidebar */}
-          <motion.aside
-            variants={fadeUp}
-            initial="hidden"
-            animate={inView ? "visible" : "hidden"}
-            className="lg:col-span-3"
-          >
-            <div className="sticky top-28">
-              <div className="w-8 h-px bg-brand-blue mb-4" />
-              <p className="text-xs font-medium text-gray-400 uppercase tracking-wider mb-4">
-                Contenido
-              </p>
-              <nav className="space-y-1">
-                {sections.map((s) => (
-                  <button
-                    key={s.id}
-                    onClick={() => smoothScrollTo(s.id)}
-                    className="block w-full text-left text-sm text-gray-500 hover:text-brand-blue py-1.5 transition-colors cursor-pointer"
-                  >
-                    {s.label}
-                  </button>
-                ))}
-              </nav>
-            </div>
-          </motion.aside>
-
-          {/* Body */}
-          <motion.div
-            variants={fadeUp}
-            custom={1}
-            initial="hidden"
-            animate={inView ? "visible" : "hidden"}
-            className="lg:col-span-9 space-y-14"
-          >
-
+    <LegalLayout
+      title={<>Términos y Condiciones{" "}
+          <span>de Uso de Talma Tech</span></>}
+      meta={<p>Última actualización: 9/02/2026</p>}
+      sections={sections}
+    >
             {/* 1 */}
-            <div id="introduccion" className="scroll-mt-28">
+            <div id="introduccion">
               <SectionHeading number="1" title="Introducción" />
               <Para>
                 Estos Términos y Condiciones de Uso (los "Términos y Condiciones") regulan el acceso, contratación y uso del servicio digital Talma Tech (el "Servicio" o la "Plataforma"), operado y prestado por las personas físicas Julián Catalán Alcalá y Marco José Arellano Sánchez (en adelante, los "Prestadores" o colectivamente "Talma Tech").
@@ -207,7 +42,7 @@ function ContentSection() {
             </div>
 
             {/* 2 */}
-            <div id="partes" className="scroll-mt-28">
+            <div id="partes">
               <SectionHeading number="2" title="Partes y Alcance del Servicio" />
               <SubHeading>Partes.</SubHeading>
               <Para>
@@ -224,17 +59,17 @@ function ContentSection() {
             </div>
 
             {/* 3 */}
-            <div id="servicios" className="scroll-mt-28">
+            <div id="servicios">
               <SectionHeading number="3" title="De los Servicios" />
               <SubHeading>Modalidades generales.</SubHeading>
               <Para>Los servicios se ofrecen en dos modalidades principales:</Para>
               <InfoBox>
-                <p className="text-gray-700">
-                  <span className="font-semibold text-black">Servicios sin asesoría:</span>{" "}
+                <p className="text-neutral-700">
+                  <span className="font-semibold text-neutral-950">Servicios sin asesoría:</span>{" "}
                   acceso al uso de la Plataforma y sus herramientas configurables por el Cliente. Planes: Starter, Avanzado y Premium.
                 </p>
-                <p className="text-gray-700">
-                  <span className="font-semibold text-black">Servicios con asesoría:</span>{" "}
+                <p className="text-neutral-700">
+                  <span className="font-semibold text-neutral-950">Servicios con asesoría:</span>{" "}
                   además del acceso a la Plataforma, incluyen servicios profesionales de Talma Tech relativos al cumplimiento normativo, análisis y asesoría. Planes: Starter, Pro, Avanzado y Premium.
                 </p>
               </InfoBox>
@@ -253,11 +88,11 @@ function ContentSection() {
             </div>
 
             {/* 4 */}
-            <div id="precios" className="scroll-mt-28">
+            <div id="precios">
               <SectionHeading number="4" title="Precios, facturación y planes." />
               <SubHeading>Estructura de precios.</SubHeading>
               <Para>
-                Los precios varían según la modalida, el plan seleccionado y el periodo de facturación. Los precios y las condiciones comerciales aplicables a cada plan se muestran en la oferta comercial vigente al momento de la contratación.
+                Los precios varían según la modalidad, el plan seleccionado y el periodo de facturación. Los precios y las condiciones comerciales aplicables a cada plan se muestran en la oferta comercial vigente al momento de la contratación.
               </Para>
               <SubHeading>Opciones de facturación.</SubHeading>
               <Para>
@@ -296,7 +131,7 @@ function ContentSection() {
             </div>
 
             {/* 5 */}
-            <div id="pago" className="scroll-mt-28">
+            <div id="pago">
               <SectionHeading number="5" title="Forma de pago" />
               <SubHeading>Proveedor de Red de Medios de Pagos.</SubHeading>
               <Para>
@@ -304,10 +139,10 @@ function ContentSection() {
               </Para>
               <SubHeading>Responsabilidades en el pago a través de terceros.</SubHeading>
               <Para>Talma Tech utilizará los servicios de Stripe LLC para gestionar cobros; no obstante:</Para>
-              <div className="ml-4 space-y-2 my-3">
+              <AlphaList>
                 <AlphaItem letter="a">Talma Tech no se responsabiliza por errores operativos o incidentes técnicos originados por el proveedor de pagos.</AlphaItem>
                 <AlphaItem letter="b">En caso de cobros indebidos o controversias derivadas de la ejecución de pagos por parte de Stripe LLC, el Cliente deberá notificar a Talma Tech para que se investigue y procese la corrección o reembolso conforme a las políticas internas y a la normativa aplicable. Talma Tech se compromete a colaborar y, en su caso, gestionar ajustes o reembolsos razonables cuando correspondan y se compruebe el error.</AlphaItem>
-              </div>
+              </AlphaList>
               <SubHeading>Activación a través de pagos manuales.</SubHeading>
               <Para>
                 Talma Tech ofrece soluciones adaptables a las necesidades de sus clientes. Por ello, facilita la opción de realizar los pagos correspondientes a los planes contratados de servicio de manera directa a la cuenta bancaria que se designen.
@@ -315,10 +150,10 @@ function ContentSection() {
               <Para>
                 El servicio de la Plataforma será proporcionado de la misma manera en la que se proporciona a los clientes que opten por la opción de pagos a través de terceros. No obstante:
               </Para>
-              <div className="ml-4 space-y-2 my-3">
+              <AlphaList>
                 <AlphaItem letter="a">Talma Tech no se responsabiliza por errores originados por el cliente.</AlphaItem>
                 <AlphaItem letter="b">En caso de cobros indebidos o controversias derivadas de la ejecución de pagos por parte de Talma Tech, el Cliente deberá notificar a Talma Tech para que se investigue y procese la corrección o reembolso conforme a las políticas internas y a la normativa aplicable. Talma Tech se compromete a colaborar y, en su caso, gestionar ajustes o reembolsos razonables cuando correspondan y se compruebe el error.</AlphaItem>
-              </div>
+              </AlphaList>
               <Para>
                 Cuando el Cliente opte por la activación a través de pagos manuales, una vez confirmado el pago, TALMA TECH procederá a la creación de la cuenta del usuario y enviará las credenciales de acceso (usuario y contraseña) al correo electrónico proporcionado por el contratante.
               </Para>
@@ -328,7 +163,7 @@ function ContentSection() {
               <SubHeading>Facturación y comprobantes.</SubHeading>
               <Para>
                 Talma Tech expedirá el comprobante correspondiente cuando el Cliente adquiera cualquier plan en la modalidad deseada. Para la emisión de su Comprobante Comprobante Fiscal Digital por Internet, el Cliente debe notificar por correo electrónico a{" "}
-                <a href="mailto:contacto@talmatech.com" className="text-brand-blue font-medium hover:underline">
+                <a href="mailto:contacto@talmatech.com" className="font-medium text-brand-blue underline underline-offset-3 transition-colors hover:text-brand-blue/75">
                   contacto@talmatech.com
                 </a>
                 , que desea la emisión del mismo, por lo que deberá adjuntar en dicho correo electrónico su constancia de sitaución fiscal.
@@ -336,7 +171,7 @@ function ContentSection() {
             </div>
 
             {/* 6 */}
-            <div id="cancelacion" className="scroll-mt-28">
+            <div id="cancelacion">
               <SectionHeading number="6" title="Cancelación y suspensión del servicio" />
               <SubHeading>Cancelación por parte del Cliente.</SubHeading>
               <Para>
@@ -345,12 +180,12 @@ function ContentSection() {
             </div>
 
             {/* 7 */}
-            <div id="privacidad" className="scroll-mt-28">
+            <div id="privacidad">
               <SectionHeading number="7" title="Aviso de privacidad y tratamiento de datos personales" />
               <SubHeading>Tratamiento de datos personales.</SubHeading>
               <Para>
                 Talma Tech tratará los datos personales recabados durante la prestación del Servicio conforme a la Ley Federal de Protección de Datos Personales en Posesión de los Particulares y su normativa secundaria. El uso y tratamiento de datos se rige por el Aviso de Privacidad publicado por Talma Tech, al que el Cliente y los titulares deberán remitirse para conocer finalidades, categorías de datos, derechos ARCO y mecanismos de ejercicio. Puedes consultar el Aviso de Privacidad{" "}
-                <Link to="/privacidad" className="text-brand-blue font-medium hover:underline">
+                <Link to="/privacidad" className="font-medium text-brand-blue underline underline-offset-3 transition-colors hover:text-brand-blue/75">
                   aquí
                 </Link>.
               </Para>
@@ -365,7 +200,7 @@ function ContentSection() {
             </div>
 
             {/* 8 */}
-            <div id="uso" className="scroll-mt-28">
+            <div id="uso">
               <SectionHeading number="8" title="Uso permitido y restricciones" />
               <SubHeading>Uso permitido.</SubHeading>
               <Para>
@@ -373,13 +208,13 @@ function ContentSection() {
               </Para>
               <SubHeading>Usos prohibidos.</SubHeading>
               <Para>Queda prohibido, sin limitación, que el Cliente o usuarios:</Para>
-              <div className="ml-4 space-y-2 my-3">
+              <AlphaList>
                 <AlphaItem letter="a">Utilicen la Plataforma para actividades ilícitas, fraudulentas o que violen derechos de terceros;</AlphaItem>
                 <AlphaItem letter="b">Remitan, almacenen o difundan material que constituya acoso, extorsión, amenazas, pornografía infantil, discriminación o que infrinja la ley;</AlphaItem>
                 <AlphaItem letter="c">Intenten vulnerar, descompilar, desensamblar o realizar ingeniería inversa sobre la Plataforma;</AlphaItem>
                 <AlphaItem letter="d">Introduzcan virus, malware, o cualquier código que dañe o impida el funcionamiento de la Plataforma;</AlphaItem>
                 <AlphaItem letter="e">Accedan o traten datos que excedan las finalidades contratadas o que formen parte de información sensible sin autorización y sin las condiciones legales aplicables.</AlphaItem>
-              </div>
+              </AlphaList>
               <Para>
                 El incumplimiento de estas prohibiciones dará lugar a la suspensión inmediata del servicio y podrá implicar la terminación del contrato y la adopción de acciones legales.
               </Para>
@@ -390,7 +225,7 @@ function ContentSection() {
             </div>
 
             {/* 9 */}
-            <div id="propiedad" className="scroll-mt-28">
+            <div id="propiedad">
               <SectionHeading number="9" title="Propiedad intelectual y contenidos" />
               <SubHeading>Propiedad de la Plataforma.</SubHeading>
               <Para>
@@ -399,7 +234,7 @@ function ContentSection() {
             </div>
 
             {/* 10 */}
-            <div id="responsabilidad" className="scroll-mt-28">
+            <div id="responsabilidad">
               <SectionHeading number="10" title="Limitación de responsabilidad" />
               <SubHeading>Exclusiones.</SubHeading>
               <Para>
@@ -416,7 +251,7 @@ function ContentSection() {
             </div>
 
             {/* 11 */}
-            <div id="notificaciones" className="scroll-mt-28">
+            <div id="notificaciones">
               <SectionHeading number="11" title="Notificaciones y comunicaciones" />
               <SubHeading>Dirección de notificaciones.</SubHeading>
               <Para>
@@ -429,7 +264,7 @@ function ContentSection() {
             </div>
 
             {/* 12 */}
-            <div id="mantenimiento" className="scroll-mt-28">
+            <div id="mantenimiento">
               <SectionHeading number="12" title="Mantenimiento de la plataforma." />
               <Para>
                 Talma Tech podrá realizar, de manera periódica, trabajos de mantenimiento, actualización o mejora en la plataforma, con el fin de garantizar su correcto funcionamiento.
@@ -446,7 +281,7 @@ function ContentSection() {
             </div>
 
             {/* 13 */}
-            <div id="legislacion" className="scroll-mt-28">
+            <div id="legislacion">
               <SectionHeading number="13" title="Legislación aplicable y jurisdicción" />
               <Para>
                 Estos Términos y Condiciones se regirán e interpretarán de conformidad con las leyes aplicables en los Estados Unidos Mexicanos. Para la solución de cualquier controversia derivada de la interpretación o ejecución de estos Términos y Condiciones y prestación del Servicio, las partes se someten a los Tribunales competentes de la Ciudad de México, renunciando expresamente a cualquier otra jurisdicción que pudiera corresponderles por razón de sus domicilios presentes o futuros.
@@ -454,7 +289,7 @@ function ContentSection() {
             </div>
 
             {/* 14 */}
-            <div id="vigencia" className="scroll-mt-28">
+            <div id="vigencia">
               <SectionHeading number="14" title="Vigencia y modificaciones" />
               <SubHeading>Vigencia.</SubHeading>
               <Para>
@@ -467,7 +302,7 @@ function ContentSection() {
             </div>
 
             {/* 15 */}
-            <div id="disposiciones" className="scroll-mt-28">
+            <div id="disposiciones">
               <SectionHeading number="15" title="Disposiciones finales." />
               <SubHeading>Separabilidad.</SubHeading>
               <Para>
@@ -479,24 +314,7 @@ function ContentSection() {
               </Para>
             </div>
 
-          </motion.div>
-        </div>
-      </div>
-    </section>
-  );
-}
-
-// ─── Page ─────────────────────────────────────────────────────────────────────
-
-export default function TermsPage() {
-  return (
-    <>
-      <Navbar />
-      <main>
-        <HeroSection />
-        <ContentSection />
-      </main>
-      <Footer />
-    </>
+          
+    </LegalLayout>
   );
 }

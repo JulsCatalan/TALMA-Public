@@ -23,4 +23,12 @@ dist-ssr
 *.sln
 *.sw?
 
+# Cualquier .env y sus respaldos (.env.production, .env.produccion.bak…), como
+# en Admin. Antes solo `.env`: un `.env.production` habría entrado al repo.
 .env
+.env.*
+!.env.example
+
+# Skills y agentes locales de Claude Code (Impeccable trae un binario de 17 MB): como en Cliente, fuera de git
+.claude
+.agents

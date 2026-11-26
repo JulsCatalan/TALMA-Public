@@ -1,14 +1,61 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&display=swap');
+/* Las fuentes se cargan con un <link> en index.html, no con @import: el
+   @import no empieza a bajar hasta que llega este CSS, y eso retrasaba el texto. */
 @import "tailwindcss";
 
 @theme {
-
   --color-brand-blue: #002D56;
   --color-brand-bone: #EDE6DC;
+
+  /* Geist para títulos y cifras grandes; Inter para todo lo demás, igual que el panel. */
+  --font-display: "Geist", "Inter", system-ui, sans-serif;
+  --font-sans: "Inter", system-ui, sans-serif;
+  --font-mono: "Geist Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
 }
 
-*{
-  font-family: "Inter", sans-serif;
+/* En el body y no con `*`: con `*` cada elemento se pone Inter por su cuenta y los
+   hijos de un título en Geist (las líneas que crea el text reveal) perdían la fuente. */
+html, body {
+  font-family: var(--font-sans);
 }
 
-/* 002D56 */
+html { scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+
+/* El navbar es fijo y mide 64 px (h-16). Sin esto, lo que el navegador trae a
+   la vista —un ancla, o el elemento que recibe el foco al ir hacia atrás con
+   Shift+Tab— queda debajo del navbar y no se ve. Por eso #contacto y las
+   secciones legales ya no necesitan sumar su propio margen por el navbar. */
+html { scroll-padding-top: 4rem; }
+
+/* EL FOCO DE TECLADO (auditoría del 22-nov-2026).
+   El anillo del navegador toma el color del texto: en un botón navy, el texto
+   es blanco y el anillo salía blanco sobre la página blanca, o sea invisible.
+   Quien navega con teclado no veía en qué botón estaba.
+
+   · Solo en el sitio: `[data-site]` lo pone el navbar. El formulario público
+     no lo lleva, porque ahí manda el color de la empresa cliente, no el navy.
+   · En `@layer base` y con `:where()`, para que no pese nada: un campo con su
+     propio estilo de foco (los del formulario de contacto) lo conserva.
+   · `:focus-visible` y no `:focus`: con el ratón no aparece. */
+@layer base {
+  :where(:root:has([data-site])) :where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+    outline: 2px solid var(--color-brand-blue);
+    outline-offset: 2px;
+  }
+  /* Dentro de una sección o tarjeta navy, el anillo navy no se vería: va blanco. */
+  :where(:root:has([data-site])) :where(.bg-brand-blue) :focus-visible {
+    outline-color: #fff;
+  }
+
+  /* Que un párrafo no termine con una palabra sola en la última línea, y que
+     los títulos repartan sus líneas. Solo cambia dónde se corta la línea. */
+  :where(:root:has([data-site])) p { text-wrap: pretty; }
+  :where(:root:has([data-site])) :where(h1, h2, h3) { text-wrap: balance; }
+}
+
+/* Que el atributo hidden gane siempre, aunque la clase ponga display:grid o flex. */
+[hidden] { display: none !important; }
+
+/* Text reveal: la máscara de cada línea recorta las descendentes (g, y, p)
+   con interlineados apretados. Se le da un poco de aire abajo sin mover el texto. */
+.line-mask { padding-bottom: 0.08em; margin-bottom: -0.08em; }

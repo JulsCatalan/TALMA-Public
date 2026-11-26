@@ -1,44 +1,85 @@
 <?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Las páginas públicas de talmatech.com. Actualizado el 24-nov-2026.
+
+  · Solo URLs de ESTE dominio: un sitemap no puede listar las de otro, así que
+    iniciar sesión y registro (cliente.talmatech.com) ya no van aquí.
+  · /terminos, no /terminos-y-condiciones: esa ruta no existe y daba la 404.
+  · Los buzones (/canal/...) no van: son de cada empresa cliente.
+  · Una página nueva en SiteRoutes.tsx se agrega también aquí.
+-->
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  
-  <!-- Homepage -->
+
+  <!-- Inicio -->
   <url>
     <loc>https://talmatech.com/</loc>
-    <lastmod>2026-02-09</lastmod>
+    <lastmod>2026-11-24</lastmod>
     <changefreq>weekly</changefreq>
     <priority>1.0</priority>
   </url>
-  
-  <!-- Aviso de Privacidad -->
+
+  <!-- Producto -->
   <url>
-    <loc>https://talmatech.com/privacidad</loc>
-    <lastmod>2026-02-09</lastmod>
+    <loc>https://talmatech.com/producto</loc>
+    <lastmod>2026-11-24</lastmod>
     <changefreq>monthly</changefreq>
-    <priority>0.5</priority>
-  </url>
-  
-  <!-- Términos y Condiciones -->
-  <url>
-    <loc>https://talmatech.com/terminos-y-condiciones</loc>
-    <lastmod>2026-02-09</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.5</priority>
+    <priority>0.9</priority>
   </url>
 
-  <!-- Iniciar Sesión (Cliente) -->
+  <!-- Precios: salen del backend, cambian sin tocar el código -->
   <url>
-    <loc>https://cliente.talmatech.com/iniciar-sesion</loc>
-    <lastmod>2026-02-09</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
+    <loc>https://talmatech.com/precios</loc>
+    <lastmod>2026-11-24</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
   </url>
 
-  <!-- Registro (Cliente) -->
+  <!-- Soluciones -->
   <url>
-    <loc>https://cliente.talmatech.com/registro</loc>
-    <lastmod>2026-02-09</lastmod>
+    <loc>https://talmatech.com/escuelas</loc>
+    <lastmod>2026-11-24</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://talmatech.com/empresas</loc>
+    <lastmod>2026-11-24</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://talmatech.com/clinicas-y-hospitales</loc>
+    <lastmod>2026-11-24</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://talmatech.com/hoteles-y-restaurantes</loc>
+    <lastmod>2026-11-24</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+
+  <!-- Nosotros: hoy en lorem ipsum. No se despliega hasta que Juls escriba el texto -->
+
+  <!-- Legales: la fecha es la del último cambio de su texto (git), no la del diseño -->
+  <url>
+    <loc>https://talmatech.com/privacidad</loc>
+    <lastmod>2026-03-10</lastmod>
+    <changefreq>yearly</changefreq>
+    <priority>0.4</priority>
+  </url>
+  <url>
+    <loc>https://talmatech.com/terminos</loc>
+    <lastmod>2026-04-18</lastmod>
+    <changefreq>yearly</changefreq>
+    <priority>0.4</priority>
+  </url>
+  <url>
+    <loc>https://talmatech.com/cookies</loc>
+    <lastmod>2026-03-10</lastmod>
+    <changefreq>yearly</changefreq>
+    <priority>0.3</priority>
   </url>
 
 </urlset>

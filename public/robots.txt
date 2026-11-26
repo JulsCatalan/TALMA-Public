@@ -1,0 +1,6 @@
+# Sin esto, el sitemap solo lo encontraba quien lo diera de alta a mano en
+# Search Console: robots.txt es donde los buscadores lo buscan solos.
+User-agent: *
+Allow: /
+
+Sitemap: https://talmatech.com/sitemap.xml

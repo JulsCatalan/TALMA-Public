@@ -55,6 +55,13 @@ export interface PublicChannelConfigActive {
   max_files: number;
   max_file_size_mb: number;
   allowed_file_types: string[];
+  /**
+   * Topes por familia que aplica el servidor (imagen/video/audio, en MB).
+   * Llega del backend para que el formulario avise ANTES de subir; el
+   * servidor aplica el MENOR de este y `max_file_size_mb`. Opcional porque
+   * un backend anterior a este cambio no lo manda.
+   */
+  file_size_limits_mb?: { image: number; video: number; audio: number };
   custom_fields: CustomField[];
   can_receive_complaints: true;
   subscription_message: null;
@@ -63,5 +70,3 @@ export interface PublicChannelConfigActive {
 export type PublicChannelConfig =
   | PublicChannelConfigActive
   | PublicChannelConfigInactive;
-
-export type PublicChannelConfigResponse = PublicChannelConfig;

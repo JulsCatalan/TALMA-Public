@@ -43,4 +43,30 @@ export interface SubmitComplaintResponse {
   tracking_code: string | null;
   complaint_id: string;
   record_type: RecordType;
+  /** Si algún archivo no se pudo guardar, el reporte se guarda igual y lo dice aquí. */
+  files_attached?: number;
+  files_failed?: number;
+  files_failed_names?: string[];
 }
+/**
+ * Consulta por código de seguimiento (POST /complaints/public/:slug/track).
+ * El estado es el PÚBLICO, no el del panel: tres pasos, y «esperando respuesta
+ * legal» se ve como `in_review` (quien denuncia no tiene por qué saber que su
+ * caso pasó a revisión legal). Nunca trae el contenido ni datos de quien envió.
+ */
+export type PublicTrackingStatus = 'received' | 'in_review' | 'closed';
+
+export interface PublicTracking {
+  folio: string;
+  record_type: RecordType;
+  status: PublicTrackingStatus;
+  submitted_at: string;
+  closed_at: string | null;
+}
+
+/** Lo que puede pasar al consultar. `unavailable` cubre todo lo que no es el contrato. */
+export type PublicTrackingLookup =
+  | { kind: 'found'; data: PublicTracking }
+  | { kind: 'not_found' }
+  | { kind: 'rate_limited' }
+  | { kind: 'unavailable' };

@@ -1,0 +1,25 @@
+/* src/components/landing/landing.css
+   Solo lo que Tailwind no puede escribir en una clase: keyframes y la franja
+   infinita de giros. Todo lo demás de la landing va en clases. */
+
+/* Un registro nuevo entra en la maqueta del hero */
+@keyframes demo-row-in {
+  from { transform: translateY(-14px); opacity: 0; }
+  to { transform: none; opacity: 1; }
+}
+
+/* El clic del cursor de la maqueta */
+@keyframes demo-click {
+  0% { transform: scale(0.2); opacity: 1; }
+  100% { transform: scale(1.8); opacity: 0; }
+}
+
+/* Un texto que cambia (etiqueta, botón) entra con un fundido corto */
+@keyframes swap {
+  from { opacity: 0; transform: translateY(4px); }
+}
+
+/* Un bloque que reaparece (el formulario, el «recibimos su mensaje») sube un poco */
+@keyframes rise {
+  from { opacity: 0; transform: translateY(14px); }
+}

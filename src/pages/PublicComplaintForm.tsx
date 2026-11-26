@@ -1,12 +1,41 @@
+// src/pages/PublicComplaintForm.tsx
+// ═══════════════════════════════════════════════════════════════════════════
+// EL FORMULARIO PÚBLICO DE DENUNCIAS · /canal/:slug
+//
+// Rediseñado el 24-nov-2026 con las piezas del panel de Cliente (aprobado por
+// Juls en https://claude.ai/artifact/KKxVyELvh7N8mX4pqMax6j). El marco vive en
+// components/channel/, compartido con la consulta por código. Lo que cambió:
+//
+// · Cada paso es una caja blanca con encabezado, como `Pane` en el panel.
+// · Funciona con CUALQUIER color de empresa: el texto sobre su color sale
+//   oscuro si el color es claro (antes un amarillo dejaba ilegible el botón).
+// · Campos a 16 px: a 14, el iPhone acerca la pantalla sola al tocar uno.
+// · El tipo de registro es un grupo de radios de verdad, y cada campo tiene
+//   su etiqueta asociada: antes un lector de pantalla no sabía qué se elegía
+//   ni a qué pregunta respondía cada campo.
+// · El selector de archivos se alcanza con el teclado (antes el input estaba
+//   `hidden` y solo se podía abrir con el ratón).
+//
+// Lo que NO cambió y no se toca sin pensarlo (ver CLAUDE.md):
+// · Al marcar «anónimo», los campos de identidad SALEN DEL DOM, y el envío no
+//   manda lo que se hubiera escrito antes de marcarlo.
+// · Lo que el canal acepta lo decide el backend; aquí solo se avisa antes.
+// · Los colores son de la empresa y no siguen ningún modo oscuro.
+// ═══════════════════════════════════════════════════════════════════════════
 import { useState, useEffect, useRef } from 'react';
-import { useParams } from 'react-router-dom';
+import { Link, useLocation, useParams } from 'react-router-dom';
 import {
-  Megaphone, AlertCircle, Loader2, CheckCircle2,
-  Upload, X, FileText, MessageSquare, Lightbulb
+  AlertCircle, Check, CheckCircle2, Copy, EyeOff, FileText, KeyRound,
+  Lightbulb, Loader2, MessageSquare, Paperclip, Upload, X,
 } from 'lucide-react';
 import { channelApi } from '../api/channel.api';
-import { complaintApi } from '../api/complaint.api';
-import toast from 'react-hot-toast';
+import { complaintApi, SubmitError } from '../api/complaint.api';
+import {
+  ChannelFooter, ChannelHeader, ChannelLoading, ChannelNotFound, ChannelPage, ChannelUnavailable, LangToggle, Pane,
+} from '../components/channel/ChannelChrome';
+import { CHROME, type Lang } from '../components/channel/strings';
+import { handOffCode } from '../components/channel/handoff';
+import { FOCUS_RING, FOCUS_WITHIN_RING } from '../components/channel/theme';
 
 import type {
   PublicChannelConfig,
@@ -20,316 +49,241 @@ import type { RecordType } from '../types/complaint.types';
 /* i18n */
 /* -------------------------------------------------- */
 
-type Lang = 'es' | 'en';
+// Los textos (24-nov-2026, Juls: «corrígelo»):
+// · De usted, como el resto del sitio. Antes tuteaba.
+// · Los mensajes de éxito por defecto (salen si la empresa no escribió el suyo)
+//   no prometen un «equipo legal» que «se pondrá en contacto»: el formulario
+//   es de la empresa, no nuestro, y a quien envía en anónimo no se le puede
+//   contactar.
+// · El código de seguimiento sirve para CONSULTAR el caso
+//   (/canal/:slug/seguimiento). Esa promesa depende del endpoint de Cliente:
+//   Public no se despliega antes que él.
+// Los dos idiomas cambian a la par.
+const es = {
+  // Record types
+  complaintLabel: 'Denuncia',
+  complaintDesc: 'Reporte un incidente, irregularidad o conducta indebida.',
+  complaintSubmit: 'Enviar denuncia',
+  complaintSuccessTitle: 'Denuncia recibida',
+  complaintSuccessDefault: 'Gracias por su denuncia. Llegó al equipo responsable de atenderla, que la revisará con confidencialidad.',
 
-type Translations = {
-  channelNotFound: string;
-  channelNotFoundDesc: string;
-  channelByTalma: string;
+  grievanceLabel: 'Queja',
+  grievanceDesc: 'Exprese una inconformidad sobre un servicio o trato recibido.',
+  grievanceSubmit: 'Enviar queja',
+  grievanceSuccessTitle: 'Queja registrada',
+  grievanceSuccessDefault: 'Su queja quedó registrada y llegó al equipo responsable de atenderla.',
 
-  complaintLabel: string;
-  complaintDesc: string;
-  complaintSubmit: string;
-  complaintSuccessTitle: string;
-  complaintSuccessDefault: string;
+  suggestionLabel: 'Sugerencia',
+  suggestionDesc: 'Comparta ideas o propuestas para mejorar procesos.',
+  suggestionSubmit: 'Enviar sugerencia',
+  suggestionSuccessTitle: 'Sugerencia recibida',
+  suggestionSuccessDefault: 'Gracias por su sugerencia. Llegó al equipo responsable de revisarla.',
 
-  grievanceLabel: string;
-  grievanceDesc: string;
-  grievanceSubmit: string;
-  grievanceSuccessTitle: string;
-  grievanceSuccessDefault: string;
+  // Encabezado
+  alreadySent: '¿Ya envió un reporte?',
+  checkCase: 'Consulte su caso',
 
-  suggestionLabel: string;
-  suggestionDesc: string;
-  suggestionSubmit: string;
-  suggestionSuccessTitle: string;
-  suggestionSuccessDefault: string;
+  // Secciones
+  sectionRecordType: '¿Qué desea enviar?',
+  sectionIdentity: 'Sus datos',
+  sectionDetailsPrefix: 'Detalles de la',
+  sectionCustomFields: 'Información adicional',
+  sectionFiles: 'Archivos adjuntos',
 
-  sectionRecordType: string;
-  sectionIdentity: string;
-  sectionDetailsPrefix: string;
-  sectionCustomFields: string;
-  sectionFiles: string;
+  // Identity
+  sendAnonymously: 'Enviar de forma anónima',
+  sendAnonymouslyDesc: 'No se envían su nombre, su correo ni su teléfono.',
+  anonymousNotice: 'Enviará este registro de forma completamente anónima.',
+  relationshipType: 'Tipo de relación',
+  selectPlaceholder: 'Seleccione...',
+  relEmployee: 'Empleado',
+  relSupplier: 'Proveedor',
+  relCustomer: 'Cliente',
+  relExternal: 'Externo',
+  relOther: 'Otro',
+  fullName: 'Nombre completo',
+  phone: 'Teléfono',
+  email: 'Correo',
+  companyRelationship: 'Relación con la empresa',
+  companyRelationshipPh: 'Ej: Empleado del departamento de ventas',
 
-  sendAnonymously: string;
-  sendAnonymouslyDesc: string;
-  anonymousNotice: string;
-  relationshipType: string;
-  selectPlaceholder: string;
-  relEmployee: string;
-  relSupplier: string;
-  relCustomer: string;
-  relExternal: string;
-  relOther: string;
-  fullName: string;
-  phone: string;
-  email: string;
-  companyRelationship: string;
-  companyRelationshipPh: string;
+  // Detalles
+  category: 'Categoría',
+  selectCategoryPh: 'Seleccione una categoría...',
+  complaintType: 'Tipo de denuncia',
+  selectTypePh: 'Seleccione un tipo...',
+  title: 'Título',
+  titlePh: 'Resumen breve de la situación',
+  description: 'Descripción',
+  descPhComplaint: 'Describa con detalle lo sucedido, incluyendo fechas, lugares y personas...',
+  descPhGrievance: 'Describa su inconformidad con el mayor detalle posible...',
+  descPhSuggestion: 'Describa su propuesta o sugerencia de mejora...',
+  incidentDate: 'Fecha del incidente',
+  incidentLocation: 'Lugar del incidente',
+  incidentLocationPh: 'Ej: Oficina central, Sucursal norte...',
+  involvedArea: 'Área o departamento involucrado',
+  involvedAreaPh: 'Ej: Recursos Humanos, Ventas...',
+  involvedPeople: 'Personas involucradas',
+  involvedPeoplePh: 'Nombres, cargos o descripciones...',
+  witnesses: 'Testigos',
+  witnessesPh: 'Personas que presenciaron los hechos...',
+  evidenceDescription: 'Descripción de evidencia',
+  evidenceDescriptionPh: 'Documentos, correos, registros u otra evidencia disponible...',
 
-  category: string;
-  selectCategoryPh: string;
-  complaintType: string;
-  selectTypePh: string;
-  title: string;
-  titlePh: string;
-  description: string;
-  descPhComplaint: string;
-  descPhGrievance: string;
-  descPhSuggestion: string;
-  incidentDate: string;
-  incidentLocation: string;
-  incidentLocationPh: string;
-  involvedArea: string;
-  involvedAreaPh: string;
-  involvedPeople: string;
-  involvedPeoplePh: string;
-  witnesses: string;
-  witnessesPh: string;
-  evidenceDescription: string;
-  evidenceDescriptionPh: string;
+  // Files
+  clickToSelect: 'Haga clic para seleccionar archivos',
+  fileKinds: { image: 'imagen', video: 'video', audio: 'audio' },
+  or: 'o',
+  filesInfo: (n: number, mb: number | null) => (mb ? `hasta ${n} archivos de ${mb} MB` : `hasta ${n} archivos`),
+  fileTypeNotAllowed: (name: string) => `«${name}» no es un tipo de archivo que este canal acepte.`,
+  removeFile: (name: string) => `Quitar ${name}`,
+  maxFilesError: (n: number) => `Máximo ${n} archivos permitidos`,
+  fileTooLarge: (name: string, mb: number) => `${name} supera el tamaño máximo de ${mb} MB`,
 
-  clickToSelect: string;
-  maxFilesInfo: (n: number, mb: number) => string;
-  maxFilesError: (n: number) => string;
-  fileTooLarge: (name: string, mb: number) => string;
+  // Submit / progress
+  uploadingFiles: 'Subiendo archivos...',
+  processing: 'Procesando...',
+  doNotClose: 'No cierre esta ventana hasta que el envío se complete.',
+  sending: 'Enviando...',
 
-  uploadingFiles: string;
-  processing: string;
-  doNotClose: string;
-  sending: string;
+  // Validaciones
+  titleDescRequired: 'El título y la descripción son requeridos',
+  categoryTypeRequired: 'La categoría y el tipo de denuncia son requeridos',
+  nameEmailRequired: 'Nombre y correo son requeridos',
+  sendError: 'No se pudo enviar. Intente de nuevo.',
+  networkError: 'No hay conexión con el servidor. Revise su internet e intente de nuevo; lo escrito sigue aquí.',
+  rateLimited: 'Recibimos demasiados envíos desde su conexión. Espere un momento y vuelva a intentarlo.',
+  invalidResponse: 'Respuesta inválida',
 
-  titleDescRequired: string;
-  categoryTypeRequired: string;
-  nameEmailRequired: string;
-  sendError: string;
-  invalidResponse: string;
-
-  recordConfirmed: string;
-  folio: string;
-  trackingCode: string;
-  trackingCodeNote: string;
-  channelManagedBy: string;
-
-  confidentialChannel: string;
-  footerAdminBy: (name: string) => string;
-  privacyPolicy: string;
-  termsConditions: string;
-  poweredBy: string;
+  // Success
+  folio: 'Folio',
+  beforeSubmitNote: 'Al enviar recibirá un código de seguimiento. Con él podrá consultar su caso cuando quiera, aunque lo envíe en anónimo.',
+  trackingCode: 'Código de seguimiento',
+  trackingCodeNote: 'Guárdelo: con él puede consultar su caso. Quien lo tenga puede ver el estado, así que no lo comparta.',
+  copy: 'Copiar',
+  copied: 'Copiado',
+  copyLabel: 'Copiar el código de seguimiento',
+  goToLookup: 'Consultar su caso',
+  // El del servidor tutea, pide «contactar al administrador» y llega solo en
+  // español: el mismo caso que el 429.
+  channelInactive: 'Este canal está desactivado por ahora. Si necesita hacer un reporte, consulte a la empresa por otro medio.',
+  filesFailedTitle: (n: number) => (n === 1 ? 'Un archivo no se pudo adjuntar' : `${n} archivos no se pudieron adjuntar`),
+  filesFailedNote: 'Su reporte sí se recibió, pero sin estos archivos. Consérvelos: si quiere hacerlos llegar, envíe un reporte nuevo y mencione este folio en la descripción.',
 };
 
-const translations: Record<Lang, Translations> = {
-  es: {
-    // Errores / estados
-    channelNotFound: 'Canal no encontrado',
-    channelNotFoundDesc: 'El canal que buscas no existe o ha sido eliminado. Verifica el enlace o contacta a la empresa que te lo compartió.',
-    channelByTalma: 'Canal de denuncia por',
+type Translations = typeof es;
 
-    // Record types
-    complaintLabel: 'Denuncia',
-    complaintDesc: 'Reporta un incidente, irregularidad o conducta indebida.',
-    complaintSubmit: 'Enviar Denuncia',
-    complaintSuccessTitle: 'Denuncia recibida',
-    complaintSuccessDefault: 'Gracias por tu denuncia. Nuestro equipo legal revisará el caso con total confidencialidad y nos pondremos en contacto pronto.',
+const en: Translations = {
+  // Record types
+  complaintLabel: 'Complaint',
+  complaintDesc: 'Report an incident, irregularity, or misconduct.',
+  complaintSubmit: 'Submit complaint',
+  complaintSuccessTitle: 'Complaint received',
+  complaintSuccessDefault: 'Thank you for your complaint. It has reached the team responsible for handling it, who will review it confidentially.',
 
-    grievanceLabel: 'Queja',
-    grievanceDesc: 'Expresa una inconformidad sobre un servicio o trato recibido.',
-    grievanceSubmit: 'Enviar Queja',
-    grievanceSuccessTitle: 'Queja registrada',
-    grievanceSuccessDefault: 'Hemos recibido tu queja. La revisaremos con atención y te contactaremos para darte seguimiento.',
+  grievanceLabel: 'Grievance',
+  grievanceDesc: 'Express a concern about a service or treatment received.',
+  grievanceSubmit: 'Submit grievance',
+  grievanceSuccessTitle: 'Grievance registered',
+  grievanceSuccessDefault: 'Your grievance has been recorded and has reached the team responsible for handling it.',
 
-    suggestionLabel: 'Sugerencia',
-    suggestionDesc: 'Comparte ideas o propuestas para mejorar procesos.',
-    suggestionSubmit: 'Enviar Sugerencia',
-    suggestionSuccessTitle: 'Sugerencia recibida',
-    suggestionSuccessDefault: 'Gracias por tu propuesta. La tendremos en cuenta para mejorar continuamente.',
+  suggestionLabel: 'Suggestion',
+  suggestionDesc: 'Share ideas or proposals to improve processes.',
+  suggestionSubmit: 'Submit suggestion',
+  suggestionSuccessTitle: 'Suggestion received',
+  suggestionSuccessDefault: 'Thank you for your suggestion. It has reached the team responsible for reviewing it.',
 
-    // Secciones
-    sectionRecordType: '¿Qué deseas enviar?',
-    sectionIdentity: 'Tu información',
-    sectionDetailsPrefix: 'Detalles de la',
-    sectionCustomFields: 'Información adicional',
-    sectionFiles: 'Archivos adjuntos',
+  // Encabezado
+  alreadySent: 'Already submitted a report?',
+  checkCase: 'Check your case',
 
-    // Identity
-    sendAnonymously: 'Enviar de forma anónima',
-    sendAnonymouslyDesc: 'Tu identidad será completamente confidencial.',
-    anonymousNotice: 'Enviarás este registro de forma completamente anónima.',
-    relationshipType: 'Tipo de relación',
-    selectPlaceholder: 'Selecciona...',
-    relEmployee: 'Empleado',
-    relSupplier: 'Proveedor',
-    relCustomer: 'Cliente',
-    relExternal: 'Externo',
-    relOther: 'Otro',
-    fullName: 'Nombre completo',
-    phone: 'Teléfono',
-    email: 'Email',
-    companyRelationship: 'Relación con la empresa',
-    companyRelationshipPh: 'Ej: Empleado del departamento de ventas',
+  // Secciones
+  sectionRecordType: 'What would you like to submit?',
+  sectionIdentity: 'Your information',
+  sectionDetailsPrefix: 'Details of the',
+  sectionCustomFields: 'Additional information',
+  sectionFiles: 'Attached files',
 
-    // Detalles
-    category: 'Categoría',
-    selectCategoryPh: 'Selecciona una categoría...',
-    complaintType: 'Tipo de denuncia',
-    selectTypePh: 'Selecciona un tipo...',
-    title: 'Título',
-    titlePh: 'Resumen breve de la situación',
-    description: 'Descripción',
-    descPhComplaint: 'Describe con detalle lo sucedido, incluyendo fechas, lugares y personas...',
-    descPhGrievance: 'Describe tu inconformidad con el mayor detalle posible...',
-    descPhSuggestion: 'Describe tu propuesta o sugerencia de mejora...',
-    incidentDate: 'Fecha del incidente',
-    incidentLocation: 'Lugar del incidente',
-    incidentLocationPh: 'Ej: Oficina central, Sucursal norte...',
-    involvedArea: 'Área o departamento involucrado',
-    involvedAreaPh: 'Ej: Recursos Humanos, Ventas...',
-    involvedPeople: 'Personas involucradas',
-    involvedPeoplePh: 'Nombres, cargos o descripciones...',
-    witnesses: 'Testigos',
-    witnessesPh: 'Personas que presenciaron los hechos...',
-    evidenceDescription: 'Descripción de evidencia',
-    evidenceDescriptionPh: 'Documentos, correos, registros u otra evidencia disponible...',
+  // Identity
+  sendAnonymously: 'Submit anonymously',
+  sendAnonymouslyDesc: 'Your name, email and phone number are not sent.',
+  anonymousNotice: 'You will submit this record completely anonymously.',
+  relationshipType: 'Relationship type',
+  selectPlaceholder: 'Select...',
+  relEmployee: 'Employee',
+  relSupplier: 'Supplier',
+  relCustomer: 'Customer',
+  relExternal: 'External',
+  relOther: 'Other',
+  fullName: 'Full name',
+  phone: 'Phone',
+  email: 'Email',
+  companyRelationship: 'Relationship with the company',
+  companyRelationshipPh: 'E.g., Employee of the sales department',
 
-    // Files
-    clickToSelect: 'Haz clic para seleccionar archivos',
-    maxFilesInfo: (n: number, mb: number) => `Máx. ${n} archivos · ${mb}MB por archivo`,
-    maxFilesError: (n: number) => `Máximo ${n} archivos permitidos`,
-    fileTooLarge: (name: string, mb: number) => `${name} supera el tamaño máximo de ${mb}MB`,
+  // Detalles
+  category: 'Category',
+  selectCategoryPh: 'Select a category...',
+  complaintType: 'Complaint type',
+  selectTypePh: 'Select a type...',
+  title: 'Title',
+  titlePh: 'Brief summary of the situation',
+  description: 'Description',
+  descPhComplaint: 'Describe in detail what happened, including dates, places, and people involved...',
+  descPhGrievance: 'Describe your concern in as much detail as possible...',
+  descPhSuggestion: 'Describe your proposal or improvement suggestion...',
+  incidentDate: 'Incident date',
+  incidentLocation: 'Incident location',
+  incidentLocationPh: 'E.g., Main office, North branch...',
+  involvedArea: 'Area or department involved',
+  involvedAreaPh: 'E.g., Human Resources, Sales...',
+  involvedPeople: 'People involved',
+  involvedPeoplePh: 'Names, roles, or descriptions...',
+  witnesses: 'Witnesses',
+  witnessesPh: 'People who witnessed the events...',
+  evidenceDescription: 'Evidence description',
+  evidenceDescriptionPh: 'Documents, emails, records, or other available evidence...',
 
-    // Submit / progress
-    uploadingFiles: 'Subiendo archivos...',
-    processing: 'Procesando...',
-    doNotClose: 'No cierres esta ventana hasta que el envío se complete.',
-    sending: 'Enviando...',
+  // Files
+  clickToSelect: 'Click to select files',
+  fileKinds: { image: 'image', video: 'video', audio: 'audio' },
+  or: 'or',
+  filesInfo: (n: number, mb: number | null) => (mb ? `up to ${n} files of ${mb} MB` : `up to ${n} files`),
+  fileTypeNotAllowed: (name: string) => `"${name}" is not a file type this channel accepts.`,
+  removeFile: (name: string) => `Remove ${name}`,
+  maxFilesError: (n: number) => `Maximum ${n} files allowed`,
+  fileTooLarge: (name: string, mb: number) => `${name} exceeds the maximum size of ${mb} MB`,
 
-    // Validaciones
-    titleDescRequired: 'El título y la descripción son requeridos',
-    categoryTypeRequired: 'La categoría y el tipo de denuncia son requeridos',
-    nameEmailRequired: 'Nombre y email son requeridos',
-    sendError: 'Error al enviar',
-    invalidResponse: 'Respuesta inválida',
+  // Submit / progress
+  uploadingFiles: 'Uploading files...',
+  processing: 'Processing...',
+  doNotClose: 'Do not close this window until the submission is complete.',
+  sending: 'Sending...',
 
-    // Success
-    recordConfirmed: 'Registro confirmado',
-    folio: 'Folio',
-    trackingCode: 'Código de seguimiento',
-    trackingCodeNote: 'Guarda este código para consultar el estado de tu registro.',
-    channelManagedBy: 'Canal administrado por',
+  // Validaciones
+  titleDescRequired: 'Title and description are required',
+  categoryTypeRequired: 'Category and complaint type are required',
+  nameEmailRequired: 'Name and email are required',
+  sendError: 'It could not be submitted. Please try again.',
+  networkError: 'There is no connection to the server. Check your internet and try again; what you wrote is still here.',
+  rateLimited: 'We received too many submissions from your connection. Please wait a moment and try again.',
+  invalidResponse: 'Invalid response',
 
-    // Footer
-    confidentialChannel: 'Canal Confidencial',
-    footerAdminBy: (name: string) => `Administrado por ${name} · Toda información tratada con confidencialidad`,
-    privacyPolicy: 'Política de privacidad',
-    termsConditions: 'Términos y condiciones',
-    poweredBy: 'Powered by',
-  },
-  en: {
-    // Errores / estados
-    channelNotFound: 'Channel not found',
-    channelNotFoundDesc: 'The channel you are looking for does not exist or has been removed. Please verify the link or contact the company that shared it with you.',
-    channelByTalma: 'Whistleblower channel by',
-
-    // Record types
-    complaintLabel: 'Complaint',
-    complaintDesc: 'Report an incident, irregularity, or misconduct.',
-    complaintSubmit: 'Submit Complaint',
-    complaintSuccessTitle: 'Complaint received',
-    complaintSuccessDefault: 'Thank you for your complaint. Our legal team will review the case with full confidentiality and will contact you soon.',
-
-    grievanceLabel: 'Grievance',
-    grievanceDesc: 'Express a concern about a service or treatment received.',
-    grievanceSubmit: 'Submit Grievance',
-    grievanceSuccessTitle: 'Grievance registered',
-    grievanceSuccessDefault: 'We have received your grievance. We will review it carefully and contact you for follow-up.',
-
-    suggestionLabel: 'Suggestion',
-    suggestionDesc: 'Share ideas or proposals to improve processes.',
-    suggestionSubmit: 'Submit Suggestion',
-    suggestionSuccessTitle: 'Suggestion received',
-    suggestionSuccessDefault: 'Thank you for your proposal. We will take it into account for continuous improvement.',
-
-    // Secciones
-    sectionRecordType: 'What would you like to submit?',
-    sectionIdentity: 'Your information',
-    sectionDetailsPrefix: 'Details of the',
-    sectionCustomFields: 'Additional information',
-    sectionFiles: 'Attached files',
-
-    // Identity
-    sendAnonymously: 'Submit anonymously',
-    sendAnonymouslyDesc: 'Your identity will remain completely confidential.',
-    anonymousNotice: 'You will submit this record completely anonymously.',
-    relationshipType: 'Relationship type',
-    selectPlaceholder: 'Select...',
-    relEmployee: 'Employee',
-    relSupplier: 'Supplier',
-    relCustomer: 'Customer',
-    relExternal: 'External',
-    relOther: 'Other',
-    fullName: 'Full name',
-    phone: 'Phone',
-    email: 'Email',
-    companyRelationship: 'Relationship with the company',
-    companyRelationshipPh: 'E.g., Employee of the sales department',
-
-    // Detalles
-    category: 'Category',
-    selectCategoryPh: 'Select a category...',
-    complaintType: 'Complaint type',
-    selectTypePh: 'Select a type...',
-    title: 'Title',
-    titlePh: 'Brief summary of the situation',
-    description: 'Description',
-    descPhComplaint: 'Describe in detail what happened, including dates, places, and people involved...',
-    descPhGrievance: 'Describe your concern in as much detail as possible...',
-    descPhSuggestion: 'Describe your proposal or improvement suggestion...',
-    incidentDate: 'Incident date',
-    incidentLocation: 'Incident location',
-    incidentLocationPh: 'E.g., Main office, North branch...',
-    involvedArea: 'Area or department involved',
-    involvedAreaPh: 'E.g., Human Resources, Sales...',
-    involvedPeople: 'People involved',
-    involvedPeoplePh: 'Names, roles, or descriptions...',
-    witnesses: 'Witnesses',
-    witnessesPh: 'People who witnessed the events...',
-    evidenceDescription: 'Evidence description',
-    evidenceDescriptionPh: 'Documents, emails, records, or other available evidence...',
-
-    // Files
-    clickToSelect: 'Click to select files',
-    maxFilesInfo: (n: number, mb: number) => `Max. ${n} files · ${mb}MB per file`,
-    maxFilesError: (n: number) => `Maximum ${n} files allowed`,
-    fileTooLarge: (name: string, mb: number) => `${name} exceeds the maximum size of ${mb}MB`,
-
-    // Submit / progress
-    uploadingFiles: 'Uploading files...',
-    processing: 'Processing...',
-    doNotClose: 'Do not close this window until the submission is complete.',
-    sending: 'Sending...',
-
-    // Validaciones
-    titleDescRequired: 'Title and description are required',
-    categoryTypeRequired: 'Category and complaint type are required',
-    nameEmailRequired: 'Name and email are required',
-    sendError: 'Submission error',
-    invalidResponse: 'Invalid response',
-
-    // Success
-    recordConfirmed: 'Record confirmed',
-    folio: 'Reference',
-    trackingCode: 'Tracking code',
-    trackingCodeNote: 'Save this code to check the status of your record.',
-    channelManagedBy: 'Channel managed by',
-
-    // Footer
-    confidentialChannel: 'Confidential Channel',
-    footerAdminBy: (name: string) => `Managed by ${name} · All information treated with confidentiality`,
-    privacyPolicy: 'Privacy policy',
-    termsConditions: 'Terms and conditions',
-    poweredBy: 'Powered by',
-  }
+  // Success
+  folio: 'Reference',
+  beforeSubmitNote: 'After submitting you will receive a tracking code. With it you can check your case at any time, even if you submit anonymously.',
+  trackingCode: 'Tracking code',
+  trackingCodeNote: 'Keep it: you can use it to check your case. Anyone who has it can see the status, so do not share it.',
+  copy: 'Copy',
+  copied: 'Copied',
+  copyLabel: 'Copy the tracking code',
+  goToLookup: 'Check your case',
+  channelInactive: 'This channel is turned off for now. If you need to make a report, please contact the company another way.',
+  filesFailedTitle: (n: number) => (n === 1 ? 'One file could not be attached' : `${n} files could not be attached`),
+  filesFailedNote: 'Your report was received, but without these files. Keep them: if you want to send them, submit a new report and mention this folio in the description.',
 };
+
+const translations: Record<Lang, Translations> = { es, en };
 
 /* -------------------------------------------------- */
 /* Type Guard */
@@ -350,6 +304,44 @@ const ALL_RECORD_TYPES = [
   { type: 'grievance' as RecordType, icon: MessageSquare },
   { type: 'suggestion' as RecordType, icon: Lightbulb }
 ] as const;
+
+/**
+ * Espejo de la lista del sistema (`src/utils/fileTypes.js` en el backend).
+ * Solo se usa si el servidor no manda la suya; el servidor valida igualmente
+ * MIME, extensión y los primeros bytes, así que esto no autoriza nada — solo
+ * evita ofrecer al denunciante archivos que van a ser rechazados.
+ */
+const FALLBACK_FILE_TYPES = [
+  'image/jpeg', 'image/jpg', 'image/png', 'image/gif', 'image/webp', 'image/heic',
+  'video/mp4', 'video/quicktime', 'video/webm', 'video/x-msvideo',
+  'audio/mpeg', 'audio/mp4', 'audio/wav', 'audio/x-wav', 'audio/webm',
+  'audio/ogg', 'audio/aac', 'audio/flac',
+];
+
+/**
+ * Las extensiones de cada tipo, espejo de `src/utils/fileTypes.js`. El servidor
+ * exige que la extensión corresponda al tipo. `accept` en el selector es solo
+ * una sugerencia: con «Todos los archivos» se podía elegir un PDF, esperar a
+ * que subiera entero (hasta 500 MB) y recibir el rechazo al final.
+ */
+const EXTENSIONS: Record<string, string[]> = {
+  'image/jpeg': ['.jpg', '.jpeg'], 'image/jpg': ['.jpg', '.jpeg'], 'image/png': ['.png'],
+  'image/webp': ['.webp'], 'image/gif': ['.gif'], 'image/heic': ['.heic', '.heif'],
+  'video/mp4': ['.mp4', '.m4v'], 'video/quicktime': ['.mov'], 'video/webm': ['.webm'], 'video/x-msvideo': ['.avi'],
+  'audio/mpeg': ['.mp3'], 'audio/mp4': ['.m4a'], 'audio/aac': ['.aac'], 'audio/wav': ['.wav'],
+  'audio/x-wav': ['.wav'], 'audio/ogg': ['.ogg', '.oga'], 'audio/webm': ['.weba'], 'audio/flac': ['.flac'],
+};
+
+/** ¿Lo aceptaría el servidor? Un tipo que no conocemos lo decide él. */
+function acceptsFile(file: File, allowed: string[]) {
+  if (!allowed.includes(file.type)) return false;
+  const exts = EXTENSIONS[file.type];
+  const ext = file.name.match(/\.[^.]+$/)?.[0].toLowerCase() ?? '';
+  return !exts || exts.includes(ext);
+}
+
+/** Lo que acepta multer en el servidor (`MAX_FILES`), aunque el canal diga más. */
+const SERVER_MAX_FILES = 10;
 
 const DEFAULT_ENABLED_TYPES: RecordType[] = ['complaint', 'grievance', 'suggestion'];
 
@@ -382,27 +374,53 @@ function getRecordTypeTexts(type: RecordType, t: Translations) {
   }
 }
 
+/**
+ * «Imagen, video o audio»: las familias que el canal acepta de verdad, sacadas
+ * de la lista EFECTIVA que manda el servidor. Así no se anuncia lo que se va
+ * a rechazar.
+ */
+function acceptedKinds(types: string[], t: Translations) {
+  const kinds = (['image', 'video', 'audio'] as const).filter((k) => types.some((m) => m.startsWith(`${k}/`)));
+  if (kinds.length === 0) return '';
+  const words = kinds.map((k) => t.fileKinds[k]);
+  const text = words.length === 1 ? words[0] : `${words.slice(0, -1).join(', ')} ${t.or} ${words[words.length - 1]}`;
+  return text.charAt(0).toUpperCase() + text.slice(1);
+}
+
 /* -------------------------------------------------- */
 /* Límites de caracteres */
 /* -------------------------------------------------- */
 
+// Los cortos son más estrictos que el servidor a propósito. Los largos son
+// los del servidor (`LIMITS` en submitPublicComplaint): sin ellos, un relato
+// de más de 20 000 caracteres se rechazaba DESPUÉS de subir todos los archivos,
+// con un mensaje que nombraba el campo interno y siempre en español.
 const CHAR_LIMITS = {
   title: 120,
   complainant_name: 100,
+  complainant_email: 320,
+  complainant_phone: 40,
   company_relationship: 200,
   incident_location: 150,
   involved_area: 150,
+  full_description: 20000,
+  involved_people: 2000,
+  witnesses: 2000,
+  evidence_description: 5000,
 };
 
 /* -------------------------------------------------- */
 /* UI helpers */
 /* -------------------------------------------------- */
 
+// 16 px (`text-base`): a menos, Safari en iPhone acerca la pantalla al tocar
+// el campo y hay que alejarla a mano. El marcador de posición en neutral-500,
+// no 400: el 400 daba 2.5:1 sobre blanco.
 const inputCls = (disabled: boolean) =>
-  `w-full px-4 py-3 border text-sm outline-none transition-colors ${
+  `w-full min-h-12 px-3.5 py-2.5 border text-base outline-none transition-colors ${
     disabled
-      ? 'bg-gray-50 border-gray-200 text-gray-400 cursor-not-allowed'
-      : 'bg-white border-gray-300 text-gray-900 hover:border-gray-500 focus:border-gray-900'
+      ? 'bg-neutral-50 border-neutral-200 text-neutral-400 cursor-not-allowed'
+      : 'bg-white border-neutral-300 text-neutral-900 placeholder:text-neutral-500 hover:border-neutral-400 focus:border-(--p-ui) focus:ring-1 focus:ring-(--p-ui)'
   }`;
 
 function CharCount({ value, max }: { value: string; max: number }) {
@@ -411,20 +429,23 @@ function CharCount({ value, max }: { value: string; max: number }) {
   const isOver = remaining < 0;
   return (
     <span className={`text-xs tabular-nums ${
-      isOver ? 'text-red-500 font-semibold' : isNear ? 'text-amber-500' : 'text-gray-300'
+      isOver ? 'text-red-600 font-semibold' : isNear ? 'text-amber-700' : 'text-neutral-500'
     }`}>
       {value.length}/{max}
     </span>
   );
 }
 
+/** Etiqueta + control. `id` asocia la etiqueta al control (antes no lo estaba). */
 function Field({
+  id,
   label,
   required,
   charLimit,
   charValue,
   children
 }: {
+  id: string;
   label: string;
   required?: boolean;
   charLimit?: number;
@@ -432,91 +453,19 @@ function Field({
   children: React.ReactNode;
 }) {
   return (
-    <div className="space-y-1.5">
-      <div className="flex items-center justify-between">
-        <label className="block text-sm font-semibold text-gray-800">
+    <div className="grid gap-1.5">
+      <div className="flex items-baseline justify-between gap-3">
+        <label htmlFor={id} className="text-sm font-medium text-neutral-800">
           {label}
-          {required && <span className="text-red-500 ml-1">*</span>}
+          {required && <span className="ml-0.5 text-red-600" aria-hidden="true">*</span>}
         </label>
-        {charLimit !== undefined && charValue !== undefined && (
+        {/* En los campos largos el contador sale solo cerca del tope: «0/20000»
+            todo el rato era ruido. */}
+        {charLimit !== undefined && charValue !== undefined && (charLimit <= 300 || charValue.length >= charLimit * 0.9) && (
           <CharCount value={charValue} max={charLimit} />
         )}
       </div>
       {children}
-    </div>
-  );
-}
-
-function Section({
-  step,
-  title,
-  primaryColor,
-  children
-}: {
-  step: number;
-  title: string;
-  primaryColor: string;
-  children: React.ReactNode;
-}) {
-  return (
-    <div className="bg-white border border-gray-200 overflow-hidden">
-      <div className="flex items-center gap-3 px-8 py-4 border-b border-gray-100">
-        <span
-          className="w-6 h-6 flex items-center justify-center text-white text-xs font-bold shrink-0"
-          style={{ backgroundColor: primaryColor }}
-        >
-          {step}
-        </span>
-        <h2 className="text-xs font-bold text-gray-500 tracking-widest uppercase">
-          {title}
-        </h2>
-      </div>
-      <div className="px-8 py-7">{children}</div>
-    </div>
-  );
-}
-
-/* -------------------------------------------------- */
-/* Language Toggle */
-/* -------------------------------------------------- */
-
-function LangToggle({
-  lang,
-  onChange,
-  disabled,
-}: {
-  lang: Lang;
-  onChange: (l: Lang) => void;
-  primaryColor?: string;
-  disabled?: boolean;
-}) {
-  const baseBtn = 'text-xs tracking-wide transition-colors';
-  const active = 'text-gray-900 font-semibold';
-  const inactive = 'text-gray-400 hover:text-gray-600 font-medium';
-
-  return (
-    <div className="fixed top-5 left-5 z-50 flex items-center gap-2">
-      <button
-        type="button"
-        onClick={() => onChange('es')}
-        disabled={disabled}
-        className={`${baseBtn} ${lang === 'es' ? active : inactive} ${
-          disabled ? 'cursor-not-allowed opacity-50' : 'cursor-pointer'
-        }`}
-      >
-        ES
-      </button>
-      <span className="text-black text-xs select-none">|</span>
-      <button
-        type="button"
-        onClick={() => onChange('en')}
-        disabled={disabled}
-        className={`${baseBtn} ${lang === 'en' ? active : inactive} ${
-          disabled ? 'cursor-not-allowed opacity-50' : 'cursor-pointer'
-        }`}
-      >
-        EN
-      </button>
     </div>
   );
 }
@@ -527,9 +476,11 @@ function LangToggle({
 
 export default function PublicComplaintForm() {
   const { slug } = useParams<{ slug: string }>();
+  const location = useLocation();
 
-  // ✅ i18n: idioma siempre arranca en español, sin persistencia
-  const [lang, setLang] = useState<Lang>('es');
+  // El idioma arranca en español, sin persistencia. Solo se conserva al ir y
+  // volver de la consulta por código, que lo pasa en el estado del router.
+  const [lang, setLang] = useState<Lang>((location.state as { lang?: Lang } | null)?.lang ?? 'es');
   const t = translations[lang];
 
   const [loading, setLoading] = useState(true);
@@ -538,13 +489,16 @@ export default function PublicComplaintForm() {
   const [submitted, setSubmitted] = useState(false);
   const [channelConfig, setChannelConfig] = useState<PublicChannelConfig | null>(null);
   const [error, setError] = useState('');
-  const [errorType, setErrorType] = useState<'not_found' | 'inactive' | null>(null);
+  const [errorType, setErrorType] = useState<'not_found' | 'unavailable' | 'inactive' | null>(null);
   const [trackingCode, setTrackingCode] = useState('');
   const [folio, setFolio] = useState('');
+  const [copied, setCopied] = useState(false);
   const [recordType, setRecordType] = useState<RecordType>('complaint');
 
   // ✅ Fix: ref para capturar el recordType exacto al momento del submit
   const submittedRecordTypeRef = useRef<RecordType>('complaint');
+  const successHeading = useRef<HTMLHeadingElement>(null);
+  const codeRef = useRef<HTMLSpanElement>(null);
 
   const [formData, setFormData] = useState({
     complainant_type: '',
@@ -567,12 +521,38 @@ export default function PublicComplaintForm() {
   });
 
   const [files, setFiles] = useState<File[]>([]);
+  const [fileProblems, setFileProblems] = useState<string[]>([]);
+  const [failedFiles, setFailedFiles] = useState<string[]>([]);
+  const [dragging, setDragging] = useState(false);
+  const fileInput = useRef<HTMLInputElement>(null);
+  const fileList = useRef<HTMLUListElement>(null);
+  const submitButton = useRef<HTMLButtonElement>(null);
+
+  // Soltar un archivo FUERA de la zona de adjuntos hacía que el navegador lo
+  // abriera en la pestaña, y se perdía todo lo escrito. Solo si lo que se
+  // arrastra son archivos: arrastrar texto a un campo sigue funcionando.
+  useEffect(() => {
+    const stop = (e: DragEvent) => { if (e.dataTransfer?.types.includes('Files')) e.preventDefault(); };
+    window.addEventListener('dragover', stop);
+    window.addEventListener('drop', stop);
+    return () => { window.removeEventListener('dragover', stop); window.removeEventListener('drop', stop); };
+  }, []);
 
   /* ---- Load channel ---- */
 
   useEffect(() => {
     if (slug) loadChannelConfig();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [slug]);
+
+  // Al enviar, la confirmación sustituye al formulario. Sin esto la página se
+  // quedaba donde estaba el botón (abajo del todo) y el foco, en un botón que
+  // ya no existe: un lector de pantalla no se enteraba del folio.
+  useEffect(() => {
+    if (!submitted) return;
+    window.scrollTo({ top: 0, behavior: 'instant' });
+    successHeading.current?.focus();
+  }, [submitted]);
 
   const loadChannelConfig = async () => {
     try {
@@ -580,10 +560,10 @@ export default function PublicComplaintForm() {
       setError('');
       setErrorType(null);
 
-      const response = await channelApi.getPublicConfig(slug!);
+      const result = await channelApi.getPublicConfig(slug!);
 
-      if (response.success && response.data) {
-        const config = response.data;
+      if (result.kind === 'found') {
+        const config = result.data;
 
         if (!config.can_receive_complaints) {
           setChannelConfig(config);
@@ -602,24 +582,30 @@ export default function PublicComplaintForm() {
             allowedFileTypes = [];
           }
         }
+        // Si no queda nada, se cae al RESPALDO, nunca a una lista vacía: esta
+        // lista alimenta el `accept` del selector, y ahí vacío significa
+        // «acepta cualquier cosa». El denunciante elegiría un PDF, esperaría
+        // la subida entera y el servidor se lo rechazaría al final. Ante la
+        // duda, la puerta se cierra — el servidor sigue siendo la autoridad.
+        if (allowedFileTypes.length === 0) allowedFileTypes = FALLBACK_FILE_TYPES;
 
         const enabledTypes: RecordType[] =
           Array.isArray(config.enabled_record_types) && config.enabled_record_types.length > 0
             ? config.enabled_record_types
             : DEFAULT_ENABLED_TYPES;
 
-        setRecordType(enabledTypes[0]);
-        submittedRecordTypeRef.current = enabledTypes[0];
+        // El primero que se VE, no el primero guardado: si no, podía salir
+        // marcada la tarjeta del medio.
+        const first = ALL_RECORD_TYPES.find((r) => enabledTypes.includes(r.type))?.type ?? 'complaint';
+        setRecordType(first);
+        submittedRecordTypeRef.current = first;
         setChannelConfig({ ...config, allowed_file_types: allowedFileTypes });
       } else {
+        // «No existe» y «no se pudo cargar» son pantallas distintas: a quien
+        // tiene el enlace bueno no se le dice que el canal no existe.
         setChannelConfig(null);
-        setError('Canal no encontrado');
-        setErrorType('not_found');
+        setErrorType(result.kind);
       }
-    } catch (err: unknown) {
-      setChannelConfig(null);
-      setError(err instanceof Error ? err.message : 'Canal no encontrado');
-      setErrorType('not_found');
     } finally {
       setLoading(false);
     }
@@ -638,16 +624,12 @@ export default function PublicComplaintForm() {
 
   /* ---- Handlers ---- */
 
+  // Cambiar de tipo NO borra lo escrito: antes, una flecha de más sobre los
+  // radios y se perdían los testigos. No hace falta borrarlo para que no viaje:
+  // el envío de una queja o sugerencia ya deja fuera los campos de denuncia.
   const handleRecordTypeChange = (type: RecordType) => {
     setRecordType(type);
     submittedRecordTypeRef.current = type;
-    if (type !== 'complaint') {
-      setFormData(prev => ({
-        ...prev,
-        category: '', complaint_type: '', incident_date: '', incident_location: '',
-        involved_area: '', involved_people: '', witnesses: '', evidence_description: ''
-      }));
-    }
   };
 
   const handleChange = (
@@ -658,9 +640,10 @@ export default function PublicComplaintForm() {
       setFormData(prev => ({ ...prev, [name]: (e.target as HTMLInputElement).checked }));
       return;
     }
+    // Se recorta, no se ignora: antes, pegar un texto más largo que el tope no
+    // hacía nada y no decía por qué. `maxLength` hace lo mismo en el navegador.
     const limit = CHAR_LIMITS[name as keyof typeof CHAR_LIMITS];
-    if (limit && value.length > limit) return;
-    setFormData(prev => ({ ...prev, [name]: value }));
+    setFormData(prev => ({ ...prev, [name]: limit ? value.slice(0, limit) : value }));
   };
 
   const handleCategoryChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
@@ -674,26 +657,105 @@ export default function PublicComplaintForm() {
     }));
   };
 
-  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    if (!isActiveChannel(channelConfig)) return;
-    const selectedFiles = Array.from(e.target.files ?? []);
+  /**
+   * Añade archivos, vengan del selector o soltados en la zona. Se queda con los
+   * que valen y dice cuáles no y por qué, junto a la zona y no en un aviso
+   * arriba a la derecha (en el celular, fuera de la vista). Antes, un solo
+   * archivo de más tamaño tiraba toda la selección.
+   */
+  const addFiles = (selected: File[]) => {
+    if (!isActiveChannel(channelConfig) || submitting) return;
+    const maxFiles = Math.min(channelConfig.max_files, SERVER_MAX_FILES);
+    // El tope real es el MENOR de dos: el que puso el cliente para su canal
+    // y el que aplica el servidor según la familia del archivo (un video
+    // admite mucho más que una foto). Comprobando solo el del canal, un
+    // video legítimo se rechazaba aquí sin motivo, o una imagen enorme
+    // pasaba el filtro y moría tras subirse — que es el peor momento para
+    // decir que no. Sin tope de canal (null), manda solo el de la familia:
+    // `Math.min(null, 25)` daba 0 y rechazaba todo.
+    const byFamily = channelConfig.file_size_limits_mb;
+    const limitFor = (file: File): number => {
+      const family = file.type.startsWith('image/') ? 'image'
+        : file.type.startsWith('video/') ? 'video'
+        : file.type.startsWith('audio/') ? 'audio' : null;
+      return Math.min(channelConfig.max_file_size_mb || Infinity, family && byFamily ? byFamily[family] : Infinity);
+    };
+    const same = (a: File, b: File) => a.name === b.name && a.size === b.size && a.lastModified === b.lastModified;
 
-    if (files.length + selectedFiles.length > channelConfig.max_files) {
-      toast.error(t.maxFilesError(channelConfig.max_files));
-      return;
+    const accepted: File[] = [];
+    const problems: string[] = [];
+    for (const file of selected) {
+      if ([...files, ...accepted].some((f) => same(f, file))) continue;
+      if (!acceptsFile(file, channelConfig.allowed_file_types)) { problems.push(t.fileTypeNotAllowed(file.name)); continue; }
+      const limit = limitFor(file);
+      if (file.size > limit * 1024 * 1024) { problems.push(t.fileTooLarge(file.name, limit)); continue; }
+      accepted.push(file);
     }
-    const maxSizeBytes = channelConfig.max_file_size_mb * 1024 * 1024;
-    for (const file of selectedFiles) {
-      if (file.size > maxSizeBytes) {
-        toast.error(t.fileTooLarge(file.name, channelConfig.max_file_size_mb));
-        return;
-      }
+    const room = Math.max(maxFiles - files.length, 0);
+    if (accepted.length > room) { problems.push(t.maxFilesError(maxFiles)); accepted.length = room; }
+
+    setFileProblems(problems);
+    if (accepted.length === 0) return;
+    setFiles((prev) => [...prev, ...accepted]);
+    // Al llegar al tope el selector desaparece, y con él el foco: se lleva al
+    // último archivo de la lista.
+    if (files.length + accepted.length >= maxFiles) {
+      requestAnimationFrame(() => {
+        const buttons = fileList.current?.querySelectorAll('button');
+        buttons?.[buttons.length - 1]?.focus();
+      });
     }
-    setFiles(prev => [...prev, ...selectedFiles]);
   };
 
-  const handleRemoveFile = (index: number) =>
-    setFiles(prev => prev.filter((_, i) => i !== index));
+  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const selected = Array.from(e.target.files ?? []);
+    // Vaciar el input: si no, volver a elegir el mismo archivo (después de
+    // quitarlo) no dispara `change` y parece que el botón no hace nada.
+    e.target.value = '';
+    addFiles(selected);
+  };
+
+  /** Quitar uno lleva el foco al siguiente (o al selector), no a la nada. */
+  const handleRemoveFile = (index: number) => {
+    setFiles((prev) => prev.filter((_, i) => i !== index));
+    setFileProblems([]);
+    requestAnimationFrame(() => {
+      const buttons = fileList.current?.querySelectorAll('button');
+      (buttons?.length ? buttons[Math.min(index, buttons.length - 1)] : fileInput.current)?.focus();
+    });
+  };
+
+  /**
+   * Enter en un campo de una línea envía el formulario (así funciona HTML), y
+   * los opcionales del final (lugar, área, preguntas de la empresa) van
+   * DESPUÉS de todos los obligatorios: el «Ir» del teclado del celular mandaba
+   * el reporte a medias, sin testigos ni archivos, y eso no se deshace.
+   */
+  const blockEnterSubmit = (e: React.KeyboardEvent<HTMLFormElement>) => {
+    const el = e.target;
+    if (e.key === 'Enter' && !e.nativeEvent.isComposing && el instanceof HTMLInputElement
+      && !['submit', 'button', 'checkbox', 'radio', 'file'].includes(el.type)) {
+      e.preventDefault();
+    }
+  };
+
+  /** Copiar el código. Si el navegador no deja, se selecciona para copiarlo a mano. */
+  const handleCopy = async () => {
+    try {
+      await navigator.clipboard.writeText(trackingCode);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2500);
+    } catch {
+      const node = codeRef.current;
+      if (node) {
+        const range = document.createRange();
+        range.selectNodeContents(node);
+        const sel = window.getSelection();
+        sel?.removeAllRanges();
+        sel?.addRange(range);
+      }
+    }
+  };
 
   /* ---- Submit ---- */
 
@@ -702,34 +764,42 @@ export default function PublicComplaintForm() {
     if (!isActiveChannel(channelConfig)) return;
 
     if (!formData.title.trim() || !formData.full_description.trim()) {
-      toast.error(t.titleDescRequired);
+      setError(t.titleDescRequired);
       return;
     }
     if (recordType === 'complaint' && (!formData.category || !formData.complaint_type)) {
-      toast.error(t.categoryTypeRequired);
+      setError(t.categoryTypeRequired);
       return;
     }
     if (!formData.is_anonymous) {
       if (!formData.complainant_name.trim() || !formData.complainant_email.trim()) {
-        toast.error(t.nameEmailRequired);
+        setError(t.nameEmailRequired);
         return;
       }
     }
 
     try {
+      setError('');
       setSubmitting(true);
       setUploadProgress(0);
 
       submittedRecordTypeRef.current = recordType;
 
+      // En anónimo no sale del navegador NADA de lo que identifica. Los campos
+      // salen del DOM al marcar la casilla, pero lo que se escribió ANTES de
+      // marcarla seguía en el estado y viajaba al servidor. El servidor lo
+      // descartaba al guardar, pero ya había viajado: comprobado el 24-nov-2026
+      // escribiendo nombre y correo y marcando «anónimo» después.
+      // `'anonymous'` es lo mismo que guarda el servidor en ese caso.
+      const anon = formData.is_anonymous;
       const base = {
         record_type: recordType,
-        complainant_type: formData.complainant_type,
-        is_anonymous: formData.is_anonymous,
-        complainant_name: formData.complainant_name || undefined,
-        complainant_email: formData.complainant_email || undefined,
-        complainant_phone: formData.complainant_phone || undefined,
-        company_relationship: formData.company_relationship || undefined,
+        complainant_type: anon ? 'anonymous' : formData.complainant_type,
+        is_anonymous: anon,
+        complainant_name: anon ? undefined : formData.complainant_name || undefined,
+        complainant_email: anon ? undefined : formData.complainant_email || undefined,
+        complainant_phone: anon ? undefined : formData.complainant_phone || undefined,
+        company_relationship: anon ? undefined : formData.company_relationship || undefined,
         title: formData.title,
         full_description: formData.full_description,
         custom_fields:
@@ -759,9 +829,32 @@ export default function PublicComplaintForm() {
 
       setFolio(response.data.folio);
       setTrackingCode(response.data.tracking_code ?? '');
+      // Los archivos que el servidor no pudo guardar (S3 caído, por ejemplo).
+      // El reporte sí se guardó, y antes la confirmación lo daba todo por
+      // recibido: quien denuncia podía borrar su única copia. En anónimo los
+      // nombres vuelven como `adjunto-N`; se traducen a los que la persona eligió.
+      const failed = response.data.files_failed_names ?? [];
+      setFailedFiles(failed.map((name) => {
+        const n = anon ? name.match(/^adjunto-(\d+)/)?.[1] : undefined;
+        return (n && files[Number(n) - 1]?.name) || name;
+      }));
       setSubmitted(true);
     } catch (err: unknown) {
-      toast.error(err instanceof Error ? err.message : t.sendError);
+      // El 429 y la falta de red llevan texto propio, de usted y en el idioma
+      // elegido. El 429 del servidor tutea porque lo comparte con el panel
+      // (Juls, 24-nov-2026: «debiese ser como "espere un momento"»). Los demás
+      // (un campo inválido, un archivo rechazado) traen el detalle del servidor.
+      const message =
+        err instanceof SubmitError
+          ? err.status === 429 ? t.rateLimited
+            : err.status === 0 ? t.networkError
+            : err.message || t.sendError
+          : err instanceof Error ? err.message : t.sendError;
+      // Junto al botón y no en un aviso arriba a la derecha: en el celular,
+      // quien acaba de pulsar Enviar está mirando el final de un formulario
+      // largo y el aviso de 4 segundos le pasaba de largo.
+      setError(message);
+      requestAnimationFrame(() => submitButton.current?.focus());
     } finally {
       setSubmitting(false);
       setUploadProgress(0);
@@ -790,44 +883,12 @@ export default function PublicComplaintForm() {
   /* RENDER */
   /* ================================================== */
 
-  if (loading) {
-    return (
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
-        <Loader2 className="w-7 h-7 animate-spin text-gray-400" />
-      </div>
-    );
-  }
+  if (loading) return <ChannelLoading lang={lang} />;
+  if (errorType === 'unavailable') return <ChannelUnavailable lang={lang} onLang={setLang} onRetry={loadChannelConfig} />;
+  if (errorType === 'not_found' || !channelConfig) return <ChannelNotFound lang={lang} onLang={setLang} />;
 
-  if (errorType === 'not_found') {
-    return (
-      <>
-        <LangToggle lang={lang} onChange={setLang} primaryColor="#002D56" />
-        <div className="min-h-screen bg-gray-50 flex items-center justify-center px-6">
-          <div className="max-w-sm w-full text-center">
-            <div className="w-16 h-16 bg-gray-100 flex items-center justify-center mx-auto mb-6">
-              <Megaphone className="w-8 h-8 text-gray-300" />
-            </div>
-            <h1 className="text-xl font-bold text-gray-900 mb-3">{t.channelNotFound}</h1>
-            <p className="text-sm text-gray-500 leading-relaxed mb-8">
-              {t.channelNotFoundDesc}
-            </p>
-            <div className="pt-6 border-t border-gray-200 flex items-center justify-center gap-2 text-xs text-gray-400">
-              <Megaphone className="w-3.5 h-3.5" />
-              <span>
-                {t.channelByTalma}{' '}
-                <span className="font-semibold text-gray-600">TALMA TECH</span>
-              </span>
-            </div>
-          </div>
-        </div>
-      </>
-    );
-  }
-
-  if (!channelConfig) return null;
-
-  const primaryColor = channelConfig.primary_color;
-  const secondaryColor = channelConfig.secondary_color;
+  const { primary_color: primary, secondary_color: secondary, company_name: company } = channelConfig;
+  const lookupHref = `/canal/${encodeURIComponent(slug!)}/seguimiento`;
 
   /* ---- Success ---- */
   if (submitted) {
@@ -839,68 +900,67 @@ export default function PublicComplaintForm() {
         : currentTexts.successDefault;
 
     return (
-      <>
-        <LangToggle lang={lang} onChange={setLang} primaryColor={primaryColor} />
-        <div
-          className="min-h-screen flex items-center justify-center px-6 py-16"
-          style={{ backgroundColor: secondaryColor }}
-        >
-          <div className="max-w-lg w-full">
-            <div className="bg-white border border-gray-200 overflow-hidden">
-              <div className="h-1.5" style={{ backgroundColor: primaryColor }} />
-              <div className="p-10 text-center">
-                <div
-                  className="w-14 h-14 flex items-center justify-center mx-auto mb-6"
-                  style={{ backgroundColor: `${primaryColor}18` }}
-                >
-                  <CheckCircle2 className="w-7 h-7" style={{ color: primaryColor }} />
-                </div>
+      <ChannelPage primary={primary} secondary={secondary} lang={lang} title={`${currentTexts.successTitle} | ${company}`} width="max-w-xl">
+        <LangToggle lang={lang} onChange={setLang} />
+        <section className="border border-neutral-200 bg-white shadow-[inset_0_3px_0_var(--p)]">
+          <div className="px-5 pt-7 pb-6 sm:px-7">
+            <span aria-hidden="true" className="inline-flex h-11 w-11 items-center justify-center bg-(--p-tint2)">
+              <CheckCircle2 className="h-6 w-6 text-(--p-ui)" />
+            </span>
+            <h1 ref={successHeading} tabIndex={-1} className="mt-4 text-2xl font-semibold tracking-tight text-neutral-900 outline-none">
+              {currentTexts.successTitle}
+            </h1>
+            <p className="mt-2 text-[15px] leading-relaxed whitespace-pre-line text-neutral-700">{confirmMsg}</p>
+          </div>
 
-                <p
-                  className="text-xs font-bold uppercase tracking-widest mb-2"
-                  style={{ color: primaryColor }}
-                >
-                  {currentTexts.successTitle}
-                </p>
-                <h2 className="text-2xl font-bold text-gray-900 mb-4">{t.recordConfirmed}</h2>
-
-                <p className="text-sm text-gray-500 leading-relaxed mb-8 whitespace-pre-line">
-                  {confirmMsg}
-                </p>
-
-                <div className="space-y-3 text-left">
-                  <div className="bg-gray-50 border border-gray-200 px-5 py-4">
-                    <p className="text-xs font-semibold text-gray-400 uppercase tracking-wider mb-1">
-                      {t.folio}
-                    </p>
-                    <p className="text-xl font-bold text-gray-900 font-mono">{folio}</p>
-                  </div>
-
-                  {trackingCode && (
-                    <div className="border border-amber-200 bg-amber-50 px-5 py-4">
-                      <p className="text-xs font-semibold text-amber-700 uppercase tracking-wider mb-1">
-                        {t.trackingCode}
-                      </p>
-                      <p className="text-xl font-bold text-amber-900 font-mono">{trackingCode}</p>
-                      <p className="text-xs text-amber-600 mt-2">
-                        {t.trackingCodeNote}
-                      </p>
-                    </div>
-                  )}
-                </div>
+          {failedFiles.length > 0 && (
+            <div role="alert" className="flex gap-3 border-t border-red-200 bg-red-50 px-5 py-4 sm:px-7">
+              <AlertCircle aria-hidden="true" className="mt-0.5 h-5 w-5 shrink-0 text-red-700" />
+              <div className="min-w-0 text-sm text-red-800">
+                <p className="font-semibold">{t.filesFailedTitle(failedFiles.length)}</p>
+                <ul className="mt-1 list-disc pl-5 break-all">
+                  {failedFiles.map((name, i) => <li key={i}>{name}</li>)}
+                </ul>
+                <p className="mt-2 text-pretty">{t.filesFailedNote}</p>
               </div>
             </div>
+          )}
 
-            <div className="mt-5 text-center flex items-center justify-center gap-2 text-xs text-gray-400">
-              <Megaphone className="w-3.5 h-3.5" />
-              <span>
-                {t.channelManagedBy}{' '}
-                <span className="font-semibold text-gray-500">{channelConfig.company_name}</span>
-              </span>
+          <dl className="border-t border-neutral-100">
+            <div className="border-b border-neutral-100 px-5 py-4 sm:px-7">
+              <dt className="text-sm text-neutral-500">{t.folio}</dt>
+              <dd className="mt-0.5 font-mono text-lg font-semibold text-neutral-900">{folio}</dd>
             </div>
-          </div>
-        </div>
-      </>
+            {trackingCode && (
+              <div className="border-b border-amber-200 bg-amber-50 px-5 py-4 sm:px-7">
+                <dt className="text-sm font-medium text-amber-800">{t.trackingCode}</dt>
+                <dd className="mt-1 flex items-start gap-3">
+                  <span ref={codeRef} className="min-w-0 flex-1 font-mono text-lg font-semibold break-all text-amber-950">{trackingCode}</span>
+                  <button type="button" onClick={handleCopy} aria-label={copied ? t.copied : t.copyLabel}
+                    className={`inline-flex h-11 shrink-0 cursor-pointer items-center gap-1.5 border border-amber-300 bg-white px-3 text-sm font-medium text-amber-900 hover:bg-amber-100 ${FOCUS_RING}`}>
+                    {copied ? <Check aria-hidden="true" className="h-4 w-4" /> : <Copy aria-hidden="true" className="h-4 w-4" />}
+                    <span aria-live="polite">{copied ? t.copied : t.copy}</span>
+                  </button>
+                </dd>
+                {/* En un <dd> y no suelto: dentro de <dl> solo caben <dt> y <dd>. */}
+                <dd className="mt-2 text-sm text-amber-800">{t.trackingCodeNote}</dd>
+              </div>
+            )}
+          </dl>
+
+          {trackingCode && (
+            <div className="px-5 py-4 sm:px-7">
+              {/* El código pasa en memoria: ni en la URL ni en el historial. */}
+              <Link to={lookupHref} state={{ lang }} onClick={() => handOffCode(trackingCode)}
+                className={`inline-flex min-h-12 w-full items-center justify-center gap-2 border border-neutral-300 bg-white px-6 text-base font-semibold text-neutral-900 hover:border-neutral-400 hover:bg-neutral-50 sm:w-auto ${FOCUS_RING}`}>
+                <KeyRound aria-hidden="true" className="h-4 w-4 text-neutral-500" />
+                {t.goToLookup}
+              </Link>
+            </div>
+          )}
+        </section>
+        <ChannelFooter company={company} lang={lang} />
+      </ChannelPage>
     );
   }
 
@@ -914,561 +974,576 @@ export default function PublicComplaintForm() {
   let step = 1;
 
   return (
-    <>
-      <LangToggle lang={lang} onChange={setLang} primaryColor={primaryColor} disabled={submitting} />
-      <div
-        className="min-h-screen py-14 px-4"
-        style={{ backgroundColor: secondaryColor }}
+    <ChannelPage primary={primary} secondary={secondary} lang={lang}
+      title={isActiveChannel(channelConfig) ? `${channelConfig.form_title} | ${company}` : company}>
+      <LangToggle lang={lang} onChange={setLang} disabled={submitting} />
+
+      {/* ---- Header empresa ---- */}
+      <ChannelHeader
+        title={isActiveChannel(channelConfig) ? channelConfig.form_title : company}
+        company={company}
+        logoUrl={channelConfig.logo_url}
+        welcome={isActiveChannel(channelConfig) ? channelConfig.welcome_message : null}
       >
-        <div className="max-w-2xl mx-auto space-y-4">
+        {/* En OTRA pestaña, como los legales del pie: en la misma, quien lo
+            pulsaba a mitad de un reporte perdía todo lo escrito, y si lo pulsaba
+            mientras se enviaba, el reporte se creaba pero nunca veía su código.
+            El idioma va en la URL porque la pestaña nueva no hereda nada. */}
+        <a href={lang === 'en' ? `${lookupHref}?lang=en` : lookupHref} target="_blank" rel="noopener"
+          className={`flex min-h-12 items-center gap-2.5 border-t border-neutral-100 bg-neutral-50 px-5 py-2 text-sm font-medium text-neutral-800 transition-colors hover:bg-neutral-100 sm:px-6 ${FOCUS_RING} focus-visible:ring-inset focus-visible:ring-offset-0`}>
+          <KeyRound aria-hidden="true" className="h-4 w-4 shrink-0 text-neutral-500" />
+          <span>{t.alreadySent} <span className="underline decoration-(--p-ui) decoration-2 underline-offset-4">{t.checkCase}</span>
+            <span className="sr-only"> {CHROME[lang].newTab}</span></span>
+        </a>
+      </ChannelHeader>
 
-          {/* ---- Header empresa ---- */}
-          <div className="bg-white border border-gray-200 overflow-hidden">
-            <div className="h-1.5" style={{ backgroundColor: primaryColor }} />
-            <div className="px-8 py-7">
-              <div className="flex items-center gap-4 mb-5">
-                {channelConfig.logo_url ? (
-                  <img
-                    src={channelConfig.logo_url}
-                    alt={channelConfig.company_name}
-                    className="h-20 w-auto object-contain shrink-0"
-                  />
-                ) : (
-                  <div
-                    className="w-16 h-16 flex items-center justify-center shrink-0"
-                    style={{ backgroundColor: primaryColor }}
-                  >
-                    <Megaphone className="w-6 h-6 text-white" />
-                  </div>
-                )}
-                <div>
-                  <h1 className="text-xl font-bold text-gray-900 leading-tight">
-                    {isActiveChannel(channelConfig)
-                      ? channelConfig.form_title
-                      : channelConfig.company_name}
-                  </h1>
-                  <p className="text-xs text-gray-400 mt-0.5 font-medium">
-                    {channelConfig.company_name}
-                  </p>
-                </div>
+      {/* ---- Canal inactivo ---- */}
+      {!channelConfig.can_receive_complaints && (
+        <section role="alert" className="flex gap-3 border border-neutral-200 bg-white p-5 sm:px-6">
+          <AlertCircle aria-hidden="true" className="mt-0.5 h-5 w-5 shrink-0 text-red-600" />
+          <p className="text-[15px] text-red-700">{t.channelInactive}</p>
+        </section>
+      )}
+
+      {/* ---- Form ---- */}
+      {isActiveChannel(channelConfig) && (
+        // `autoComplete="off"`: Chrome guarda lo que se escribe en un formulario
+        // enviado y lo sugiere después en otros campos con el mismo nombre, en
+        // ese perfil y en los que sincroniza. En una computadora compartida, el
+        // título de una denuncia aparecería como sugerencia. Los campos de
+        // identidad llevan su propio `autoComplete` y lo conservan.
+        <form onSubmit={handleSubmit} onKeyDown={blockEnterSubmit} autoComplete="off" className="grid gap-3">
+
+          {/* PASO 1 — Tipo de registro. Radios de verdad: con teclado se
+              cambia con las flechas, y un lector de pantalla dice cuál está
+              elegido. Antes eran botones sueltos sin estado. */}
+          {visibleRecordTypes.length > 1 && (
+            <Pane step={step++} title={t.sectionRecordType} titleId="sec-record-type">
+              <div role="radiogroup" aria-labelledby="sec-record-type" className={`grid gap-2.5 ${
+                visibleRecordTypes.length === 2 ? 'sm:grid-cols-2' : 'sm:grid-cols-3'
+              }`}>
+                {visibleRecordTypes.map(({ type, icon: Icon }) => {
+                  const active = recordType === type;
+                  const texts = getRecordTypeTexts(type, t);
+                  return (
+                    <label key={type}
+                      className={`flex gap-3.5 border p-4 transition-colors sm:flex-col sm:gap-3 ${FOCUS_WITHIN_RING} ${
+                        active
+                          ? 'border-(--p-ui) bg-(--p-tint) shadow-[inset_0_3px_0_var(--p)]'
+                          : 'border-neutral-200 hover:border-neutral-400'
+                      } ${submitting ? 'cursor-not-allowed opacity-60' : 'cursor-pointer'}`}>
+                      <input type="radio" name="record_type" value={type} checked={active}
+                        onChange={() => handleRecordTypeChange(type)} disabled={submitting} className="sr-only" />
+                      <span aria-hidden="true" className={`inline-flex h-9 w-9 shrink-0 items-center justify-center transition-colors ${
+                        active ? 'bg-(--p) text-(--on-p)' : 'bg-neutral-100 text-neutral-500'
+                      }`}>
+                        <Icon className="h-[18px] w-[18px]" />
+                      </span>
+                      <span className="min-w-0">
+                        <span className="block text-[15px] font-semibold text-neutral-900">{texts.label}</span>
+                        <span className="mt-0.5 block text-sm leading-snug text-neutral-600">{texts.description}</span>
+                      </span>
+                    </label>
+                  );
+                })}
               </div>
-
-              {isActiveChannel(channelConfig) && channelConfig.welcome_message && (
-                <p className="text-sm text-gray-600 leading-relaxed border-t border-gray-100 pt-5">
-                  {channelConfig.welcome_message}
-                </p>
-              )}
-            </div>
-          </div>
-
-          {/* ---- Canal inactivo ---- */}
-          {!channelConfig.can_receive_complaints && (
-            <div className="bg-white border border-gray-200 p-5 flex gap-3">
-              <AlertCircle className="h-5 w-5 text-red-400 shrink-0 mt-0.5" />
-              <p className="text-sm text-red-700">{channelConfig.subscription_message}</p>
-            </div>
+            </Pane>
           )}
 
-          {/* ---- Form ---- */}
-          {isActiveChannel(channelConfig) && (
-            <form onSubmit={handleSubmit} className="space-y-4">
+          {/* PASO 2 — Identidad */}
+          <Pane step={step++} title={t.sectionIdentity}>
+            {channelConfig.allow_anonymous_complaints && (
+              // El interruptor, la única pieza redonda del panel: «encendido /
+              // apagado» se lee de un vistazo. Por dentro sigue siendo el
+              // checkbox #is_anonymous, con su `role="switch"`.
+              <label htmlFor="is_anonymous"
+                className={`flex items-start justify-between gap-4 border border-neutral-200 bg-neutral-50 p-4 ${FOCUS_WITHIN_RING} ${submitting ? 'cursor-not-allowed' : 'cursor-pointer'}`}>
+                <span>
+                  <span className="block text-[15px] font-semibold text-neutral-900">{t.sendAnonymously}</span>
+                  <span className="mt-0.5 block text-sm text-neutral-600">{t.sendAnonymouslyDesc}</span>
+                </span>
+                <input
+                  type="checkbox"
+                  role="switch"
+                  name="is_anonymous"
+                  id="is_anonymous"
+                  checked={formData.is_anonymous}
+                  onChange={handleChange}
+                  disabled={submitting}
+                  className="sr-only"
+                />
+                <span aria-hidden="true" className={`relative mt-0.5 inline-flex h-6 w-11 shrink-0 rounded-full transition-colors motion-reduce:transition-none ${
+                  formData.is_anonymous ? 'bg-(--p-ui)' : 'bg-neutral-300'
+                }`}>
+                  <span className={`absolute top-0.5 h-5 w-5 rounded-full bg-white shadow-sm transition-[left] motion-reduce:transition-none ${
+                    formData.is_anonymous ? 'left-[22px]' : 'left-0.5'
+                  }`} />
+                </span>
+              </label>
+            )}
 
-              {/* PASO 1 — Tipo de registro */}
-              {visibleRecordTypes.length > 1 && (
-                <Section step={step++} title={t.sectionRecordType} primaryColor={primaryColor}>
-                  <div className={`grid gap-3 ${
-                    visibleRecordTypes.length === 2 ? 'grid-cols-1 sm:grid-cols-2' : 'grid-cols-1 sm:grid-cols-3'
-                  }`}>
-                    {visibleRecordTypes.map(({ type, icon: Icon }) => {
-                      const active = recordType === type;
-                      const texts = getRecordTypeTexts(type, t);
-                      return (
-                        <button
-                          key={type}
-                          type="button"
-                          onClick={() => handleRecordTypeChange(type)}
-                          disabled={submitting}
-                          className={`relative text-left p-5 border-2 transition-all ${
-                            active ? 'border-gray-900' : 'border-gray-200 hover:border-gray-400'
-                          } ${submitting ? 'cursor-not-allowed opacity-50' : ''}`}
-                        >
-                          {active && (
-                            <div
-                              className="absolute top-0 left-0 right-0 h-0.5"
-                              style={{ backgroundColor: primaryColor }}
-                            />
-                          )}
-                          <Icon
-                            className="w-5 h-5 mb-3 transition-colors"
-                            style={{ color: active ? primaryColor : '#9ca3af' }}
-                          />
-                          <p className="text-sm font-bold text-gray-900">{texts.label}</p>
-                          <p className="text-xs text-gray-500 mt-2 leading-relaxed">{texts.description}</p>
-                        </button>
-                      );
-                    })}
-                  </div>
-                </Section>
-              )}
-
-              {/* PASO 2 — Identidad */}
-              <Section step={step++} title={t.sectionIdentity} primaryColor={primaryColor}>
-                {channelConfig.allow_anonymous_complaints && (
-                  <div className="mb-6 flex items-start gap-3 p-4 bg-gray-50 border border-gray-200">
-                    <input
-                      type="checkbox"
-                      name="is_anonymous"
-                      id="is_anonymous"
-                      checked={formData.is_anonymous}
-                      onChange={handleChange}
-                      className="w-4 h-4 mt-0.5 shrink-0 cursor-pointer"
-                      style={{ accentColor: primaryColor }}
-                      disabled={submitting}
-                    />
-                    <label htmlFor="is_anonymous" className="cursor-pointer select-none">
-                      <p className="text-sm font-semibold text-gray-900">{t.sendAnonymously}</p>
-                      <p className="text-xs text-gray-500 mt-0.5 leading-relaxed">
-                        {t.sendAnonymouslyDesc}
-                      </p>
-                    </label>
-                  </div>
-                )}
-
-                {formData.is_anonymous ? (
-                  <p className="text-sm text-gray-400 italic">
-                    {t.anonymousNotice}
-                  </p>
-                ) : (
-                  <div className="space-y-5">
-                    <Field label={t.relationshipType} required>
-                      <select
-                        name="complainant_type"
-                        value={formData.complainant_type}
-                        onChange={handleChange}
-                        required
-                        disabled={submitting}
-                        className={inputCls(submitting)}
-                      >
-                        <option value="">{t.selectPlaceholder}</option>
-                        <option value="employee">{t.relEmployee}</option>
-                        <option value="supplier">{t.relSupplier}</option>
-                        <option value="customer">{t.relCustomer}</option>
-                        <option value="external">{t.relExternal}</option>
-                        <option value="other">{t.relOther}</option>
-                      </select>
-                    </Field>
-
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
-                      <Field
-                        label={t.fullName}
-                        required
-                        charLimit={CHAR_LIMITS.complainant_name}
-                        charValue={formData.complainant_name}
-                      >
-                        <input
-                          type="text"
-                          name="complainant_name"
-                          value={formData.complainant_name}
-                          onChange={handleChange}
-                          required
-                          disabled={submitting}
-                          className={inputCls(submitting)}
-                        />
-                      </Field>
-                      <Field label={t.phone}>
-                        <input
-                          type="tel"
-                          name="complainant_phone"
-                          value={formData.complainant_phone}
-                          onChange={handleChange}
-                          disabled={submitting}
-                          className={inputCls(submitting)}
-                        />
-                      </Field>
-                    </div>
-
-                    <Field label={t.email} required>
-                      <input
-                        type="email"
-                        name="complainant_email"
-                        value={formData.complainant_email}
-                        onChange={handleChange}
-                        required
-                        disabled={submitting}
-                        className={inputCls(submitting)}
-                      />
-                    </Field>
-
-                    <Field
-                      label={t.companyRelationship}
-                      charLimit={CHAR_LIMITS.company_relationship}
-                      charValue={formData.company_relationship}
-                    >
-                      <input
-                        type="text"
-                        name="company_relationship"
-                        value={formData.company_relationship}
-                        onChange={handleChange}
-                        placeholder={t.companyRelationshipPh}
-                        disabled={submitting}
-                        className={inputCls(submitting)}
-                      />
-                    </Field>
-                  </div>
-                )}
-              </Section>
-
-              {/* PASO 3 — Detalles */}
-              <Section
-                step={step++}
-                title={`${t.sectionDetailsPrefix} ${currentTexts.label}`}
-                primaryColor={primaryColor}
-              >
-                <div className="space-y-5">
-                  {isComplaint && (
-                    <>
-                      <Field label={t.category} required>
-                        <select
-                          name="category"
-                          value={formData.category}
-                          onChange={handleCategoryChange}
-                          required
-                          disabled={submitting}
-                          className={inputCls(submitting)}
-                        >
-                          <option value="">{t.selectCategoryPh}</option>
-                          {activeCategories.map(cat => (
-                            <option key={cat.key} value={cat.key}>{cat.label}</option>
-                          ))}
-                        </select>
-                      </Field>
-
-                      {formData.category && (
-                        <Field label={t.complaintType} required>
-                          <select
-                            name="complaint_type"
-                            value={formData.complaint_type}
-                            onChange={handleChange}
-                            required
-                            disabled={submitting}
-                            className={inputCls(submitting)}
-                          >
-                            <option value="">{t.selectTypePh}</option>
-                            {complaintTypes.map(ct => (
-                              <option key={ct.value} value={ct.value}>{ct.label}</option>
-                            ))}
-                          </select>
-                        </Field>
-                      )}
-                    </>
-                  )}
-
-                  <Field
-                    label={t.title}
+            {/* En anónimo los campos SALEN DEL DOM, no se ocultan con CSS. */}
+            {formData.is_anonymous ? (
+              <p className="mt-4 flex items-center gap-2.5 text-[15px] text-neutral-700">
+                <EyeOff aria-hidden="true" className="h-[18px] w-[18px] shrink-0 text-neutral-500" />
+                {t.anonymousNotice}
+              </p>
+            ) : (
+              <div className={`grid gap-5 ${channelConfig.allow_anonymous_complaints ? 'mt-5' : ''}`}>
+                <Field id="f-complainant_type" label={t.relationshipType} required>
+                  <select
+                    id="f-complainant_type"
+                    name="complainant_type"
+                    value={formData.complainant_type}
+                    onChange={handleChange}
                     required
-                    charLimit={CHAR_LIMITS.title}
-                    charValue={formData.title}
+                    disabled={submitting}
+                    className={inputCls(submitting)}
+                  >
+                    <option value="">{t.selectPlaceholder}</option>
+                    <option value="employee">{t.relEmployee}</option>
+                    <option value="supplier">{t.relSupplier}</option>
+                    <option value="customer">{t.relCustomer}</option>
+                    <option value="external">{t.relExternal}</option>
+                    <option value="other">{t.relOther}</option>
+                  </select>
+                </Field>
+
+                <div className="grid gap-5 sm:grid-cols-2">
+                  <Field
+                    id="f-complainant_name"
+                    label={t.fullName}
+                    required
+                    charLimit={CHAR_LIMITS.complainant_name}
+                    charValue={formData.complainant_name}
                   >
                     <input
+                      id="f-complainant_name"
                       type="text"
-                      name="title"
-                      value={formData.title}
+                      name="complainant_name"
+                      maxLength={CHAR_LIMITS.complainant_name}
+                      autoComplete="name"
+                      value={formData.complainant_name}
                       onChange={handleChange}
                       required
-                      placeholder={t.titlePh}
+                      disabled={submitting}
+                      className={inputCls(submitting)}
+                    />
+                  </Field>
+                  <Field id="f-complainant_phone" label={t.phone}>
+                    <input
+                      id="f-complainant_phone"
+                      type="tel"
+                      name="complainant_phone"
+                      maxLength={CHAR_LIMITS.complainant_phone}
+                      autoComplete="tel"
+                      value={formData.complainant_phone}
+                      onChange={handleChange}
+                      disabled={submitting}
+                      className={inputCls(submitting)}
+                    />
+                  </Field>
+                </div>
+
+                <Field id="f-complainant_email" label={t.email} required>
+                  <input
+                    id="f-complainant_email"
+                    type="email"
+                    name="complainant_email"
+                    maxLength={CHAR_LIMITS.complainant_email}
+                    autoComplete="email"
+                    spellCheck={false}
+                    value={formData.complainant_email}
+                    onChange={handleChange}
+                    required
+                    disabled={submitting}
+                    className={inputCls(submitting)}
+                  />
+                </Field>
+
+                <Field
+                  id="f-company_relationship"
+                  label={t.companyRelationship}
+                  charLimit={CHAR_LIMITS.company_relationship}
+                  charValue={formData.company_relationship}
+                >
+                  <input
+                    id="f-company_relationship"
+                    type="text"
+                    name="company_relationship"
+                    maxLength={CHAR_LIMITS.company_relationship}
+                    value={formData.company_relationship}
+                    onChange={handleChange}
+                    placeholder={t.companyRelationshipPh}
+                    disabled={submitting}
+                    className={inputCls(submitting)}
+                  />
+                </Field>
+              </div>
+            )}
+          </Pane>
+
+          {/* PASO 3 — Detalles */}
+          <Pane step={step++} title={`${t.sectionDetailsPrefix} ${currentTexts.label.toLowerCase()}`}>
+            <div className="grid gap-5">
+              {isComplaint && (
+                <>
+                  <Field id="f-category" label={t.category} required>
+                    <select
+                      id="f-category"
+                      name="category"
+                      value={formData.category}
+                      onChange={handleCategoryChange}
+                      required
+                      disabled={submitting}
+                      className={inputCls(submitting)}
+                    >
+                      <option value="">{t.selectCategoryPh}</option>
+                      {activeCategories.map(cat => (
+                        <option key={cat.key} value={cat.key}>{cat.label}</option>
+                      ))}
+                    </select>
+                  </Field>
+
+                  {formData.category && (
+                    <Field id="f-complaint_type" label={t.complaintType} required>
+                      <select
+                        id="f-complaint_type"
+                        name="complaint_type"
+                        value={formData.complaint_type}
+                        onChange={handleChange}
+                        required
+                        disabled={submitting}
+                        className={inputCls(submitting)}
+                      >
+                        <option value="">{t.selectTypePh}</option>
+                        {complaintTypes.map(ct => (
+                          <option key={ct.value} value={ct.value}>{ct.label}</option>
+                        ))}
+                      </select>
+                    </Field>
+                  )}
+                </>
+              )}
+
+              <Field
+                id="f-title"
+                label={t.title}
+                required
+                charLimit={CHAR_LIMITS.title}
+                charValue={formData.title}
+              >
+                <input
+                  id="f-title"
+                  type="text"
+                  name="title"
+                  maxLength={CHAR_LIMITS.title}
+                  value={formData.title}
+                  onChange={handleChange}
+                  required
+                  placeholder={t.titlePh}
+                  disabled={submitting}
+                  className={inputCls(submitting)}
+                />
+              </Field>
+
+              <Field id="f-full_description" label={t.description} charLimit={CHAR_LIMITS.full_description} charValue={formData.full_description} required>
+                <textarea
+                  id="f-full_description"
+                  name="full_description"
+                  maxLength={CHAR_LIMITS.full_description}
+                  value={formData.full_description}
+                  onChange={handleChange}
+                  required
+                  rows={6}
+                  placeholder={
+                    isComplaint
+                      ? t.descPhComplaint
+                      : recordType === 'grievance'
+                      ? t.descPhGrievance
+                      : t.descPhSuggestion
+                  }
+                  disabled={submitting}
+                  className={`${inputCls(submitting)} resize-y`}
+                />
+              </Field>
+
+              {isComplaint && (
+                <>
+                  <div className="grid gap-5 sm:grid-cols-2">
+                    <Field id="f-incident_date" label={t.incidentDate}>
+                      <input
+                        id="f-incident_date"
+                        type="date"
+                        name="incident_date"
+                        max={new Date().toLocaleDateString('en-CA')}
+                        value={formData.incident_date}
+                        onChange={handleChange}
+                        disabled={submitting}
+                        className={inputCls(submitting)}
+                      />
+                    </Field>
+                    <Field
+                      id="f-incident_location"
+                      label={t.incidentLocation}
+                      charLimit={CHAR_LIMITS.incident_location}
+                      charValue={formData.incident_location}
+                    >
+                      <input
+                        id="f-incident_location"
+                        type="text"
+                        name="incident_location"
+                        maxLength={CHAR_LIMITS.incident_location}
+                        value={formData.incident_location}
+                        onChange={handleChange}
+                        placeholder={t.incidentLocationPh}
+                        disabled={submitting}
+                        className={inputCls(submitting)}
+                      />
+                    </Field>
+                  </div>
+
+                  <Field
+                    id="f-involved_area"
+                    label={t.involvedArea}
+                    charLimit={CHAR_LIMITS.involved_area}
+                    charValue={formData.involved_area}
+                  >
+                    <input
+                      id="f-involved_area"
+                      type="text"
+                      name="involved_area"
+                      maxLength={CHAR_LIMITS.involved_area}
+                      value={formData.involved_area}
+                      onChange={handleChange}
+                      placeholder={t.involvedAreaPh}
                       disabled={submitting}
                       className={inputCls(submitting)}
                     />
                   </Field>
 
-                  <Field label={t.description} required>
+                  <Field id="f-involved_people" label={t.involvedPeople} charLimit={CHAR_LIMITS.involved_people} charValue={formData.involved_people}>
                     <textarea
-                      name="full_description"
-                      value={formData.full_description}
+                      id="f-involved_people"
+                      name="involved_people"
+                      maxLength={CHAR_LIMITS.involved_people}
+                      value={formData.involved_people}
                       onChange={handleChange}
-                      required
-                      rows={6}
-                      placeholder={
-                        isComplaint
-                          ? t.descPhComplaint
-                          : recordType === 'grievance'
-                          ? t.descPhGrievance
-                          : t.descPhSuggestion
-                      }
+                      rows={3}
+                      placeholder={t.involvedPeoplePh}
                       disabled={submitting}
-                      className={`${inputCls(submitting)} resize-none`}
+                      className={`${inputCls(submitting)} resize-y`}
                     />
                   </Field>
 
-                  {isComplaint && (
-                    <>
-                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
-                        <Field label={t.incidentDate}>
-                          <input
-                            type="date"
-                            name="incident_date"
-                            value={formData.incident_date}
-                            onChange={handleChange}
-                            disabled={submitting}
-                            className={inputCls(submitting)}
-                          />
-                        </Field>
-                        <Field
-                          label={t.incidentLocation}
-                          charLimit={CHAR_LIMITS.incident_location}
-                          charValue={formData.incident_location}
-                        >
-                          <input
-                            type="text"
-                            name="incident_location"
-                            value={formData.incident_location}
-                            onChange={handleChange}
-                            placeholder={t.incidentLocationPh}
-                            disabled={submitting}
-                            className={inputCls(submitting)}
-                          />
-                        </Field>
-                      </div>
+                  <Field id="f-witnesses" label={t.witnesses} charLimit={CHAR_LIMITS.witnesses} charValue={formData.witnesses}>
+                    <textarea
+                      id="f-witnesses"
+                      name="witnesses"
+                      maxLength={CHAR_LIMITS.witnesses}
+                      value={formData.witnesses}
+                      onChange={handleChange}
+                      rows={3}
+                      placeholder={t.witnessesPh}
+                      disabled={submitting}
+                      className={`${inputCls(submitting)} resize-y`}
+                    />
+                  </Field>
 
-                      <Field
-                        label={t.involvedArea}
-                        charLimit={CHAR_LIMITS.involved_area}
-                        charValue={formData.involved_area}
-                      >
-                        <input
-                          type="text"
-                          name="involved_area"
-                          value={formData.involved_area}
-                          onChange={handleChange}
-                          placeholder={t.involvedAreaPh}
-                          disabled={submitting}
-                          className={inputCls(submitting)}
-                        />
-                      </Field>
-
-                      <Field label={t.involvedPeople}>
-                        <textarea
-                          name="involved_people"
-                          value={formData.involved_people}
-                          onChange={handleChange}
-                          rows={3}
-                          placeholder={t.involvedPeoplePh}
-                          disabled={submitting}
-                          className={`${inputCls(submitting)} resize-none`}
-                        />
-                      </Field>
-
-                      <Field label={t.witnesses}>
-                        <textarea
-                          name="witnesses"
-                          value={formData.witnesses}
-                          onChange={handleChange}
-                          rows={3}
-                          placeholder={t.witnessesPh}
-                          disabled={submitting}
-                          className={`${inputCls(submitting)} resize-none`}
-                        />
-                      </Field>
-
-                      <Field label={t.evidenceDescription}>
-                        <textarea
-                          name="evidence_description"
-                          value={formData.evidence_description}
-                          onChange={handleChange}
-                          rows={3}
-                          placeholder={t.evidenceDescriptionPh}
-                          disabled={submitting}
-                          className={`${inputCls(submitting)} resize-none`}
-                        />
-                      </Field>
-                    </>
-                  )}
-                </div>
-              </Section>
-
-              {/* PASO N — Campos personalizados */}
-              {channelConfig.custom_fields.length > 0 && (
-                <Section step={step++} title={t.sectionCustomFields} primaryColor={primaryColor}>
-                  <div className="space-y-5">
-                    {channelConfig.custom_fields.map((field: CustomField) => (
-                      <Field key={field.id} label={field.label}>
-                        {field.type === 'text' ? (
-                          <input
-                            type="text"
-                            value={formData.custom_fields[field.id] || ''}
-                            onChange={e => handleCustomFieldChange(field.id, e.target.value)}
-                            placeholder={field.label}
-                            disabled={submitting}
-                            className={inputCls(submitting)}
-                          />
-                        ) : (
-                          <textarea
-                            value={formData.custom_fields[field.id] || ''}
-                            onChange={e => handleCustomFieldChange(field.id, e.target.value)}
-                            placeholder={field.label}
-                            rows={4}
-                            disabled={submitting}
-                            className={`${inputCls(submitting)} resize-none`}
-                          />
-                        )}
-                      </Field>
-                    ))}
-                  </div>
-                </Section>
+                  <Field id="f-evidence_description" label={t.evidenceDescription} charLimit={CHAR_LIMITS.evidence_description} charValue={formData.evidence_description}>
+                    <textarea
+                      id="f-evidence_description"
+                      name="evidence_description"
+                      maxLength={CHAR_LIMITS.evidence_description}
+                      value={formData.evidence_description}
+                      onChange={handleChange}
+                      rows={3}
+                      placeholder={t.evidenceDescriptionPh}
+                      disabled={submitting}
+                      className={`${inputCls(submitting)} resize-y`}
+                    />
+                  </Field>
+                </>
               )}
+            </div>
+          </Pane>
 
-              {/* PASO N — Archivos */}
-              {channelConfig.allow_file_attachments && (
-                <Section step={step++} title={t.sectionFiles} primaryColor={primaryColor}>
-                  <div className="space-y-3">
-                    {files.length > 0 && (
-                      <div className="space-y-2">
-                        {files.map((file, index) => (
-                          <div
-                            key={index}
-                            className="flex items-center justify-between bg-gray-50 px-4 py-3 border border-gray-200"
-                          >
-                            <div className="flex items-center gap-3 min-w-0">
-                              <Upload className="w-4 h-4 text-gray-400 shrink-0" />
-                              <span className="text-sm text-gray-700 truncate">{file.name}</span>
-                              <span className="text-xs text-gray-400 shrink-0">
-                                {(file.size / 1024 / 1024).toFixed(2)} MB
-                              </span>
-                            </div>
-                            <button
-                              type="button"
-                              onClick={() => handleRemoveFile(index)}
-                              disabled={submitting}
-                              className="ml-3 text-gray-400 hover:text-red-500 transition-colors shrink-0"
-                            >
-                              <X className="w-4 h-4" />
-                            </button>
-                          </div>
-                        ))}
-                      </div>
-                    )}
-
-                    {files.length < channelConfig.max_files && (
-                      <label
-                        className={`flex flex-col items-center justify-center gap-2 px-4 py-10 border-2 border-dashed transition-colors ${
-                          submitting
-                            ? 'border-gray-200 bg-gray-50 cursor-not-allowed'
-                            : 'border-gray-300 hover:border-gray-400 cursor-pointer'
-                        }`}
-                      >
-                        <Upload className={`w-6 h-6 ${submitting ? 'text-gray-300' : 'text-gray-400'}`} />
-                        <span className={`text-sm ${submitting ? 'text-gray-400' : 'text-gray-600'}`}>
-                          {t.clickToSelect}
-                        </span>
-                        <span className="text-xs text-gray-400">
-                          {t.maxFilesInfo(channelConfig.max_files, channelConfig.max_file_size_mb)}
-                        </span>
-                        <input
-                          type="file"
-                          multiple
-                          onChange={handleFileChange}
-                          className="hidden"
-                          accept={channelConfig.allowed_file_types.join(',')}
-                          disabled={submitting}
-                        />
-                      </label>
-                    )}
-                  </div>
-                </Section>
-              )}
-
-              {/* Error inline */}
-              {error && (
-                <div className="bg-white border border-gray-200 p-4 flex gap-3">
-                  <AlertCircle className="h-4 w-4 text-red-400 shrink-0 mt-0.5" />
-                  <p className="text-sm text-red-700">{error}</p>
-                </div>
-              )}
-
-              {/* Submit */}
-              <div className="space-y-3 pt-1">
-                {submitting && (
-                  <div className="bg-white border border-gray-200 px-5 py-4">
-                    <div className="flex items-center justify-between mb-2">
-                      <span className="text-xs font-semibold text-gray-600">
-                        {uploadProgress < 100 ? t.uploadingFiles : t.processing}
-                      </span>
-                      <span
-                        className="text-xs font-bold tabular-nums"
-                        style={{ color: primaryColor }}
-                      >
-                        {uploadProgress < 100 ? `${uploadProgress}%` : '✓'}
-                      </span>
-                    </div>
-                    <div className="h-1.5 bg-gray-100 overflow-hidden">
-                      <div
-                        className="h-full transition-all duration-300 ease-out"
-                        style={{
-                          width: `${uploadProgress}%`,
-                          backgroundColor: primaryColor
-                        }}
+          {/* PASO N — Campos personalizados */}
+          {channelConfig.custom_fields.length > 0 && (
+            <Pane step={step++} title={t.sectionCustomFields}>
+              <div className="grid gap-5">
+                {channelConfig.custom_fields.map((field: CustomField) => (
+                  <Field key={field.id} id={`cf-${field.id}`} label={field.label}>
+                    {field.type === 'text' ? (
+                      <input
+                        id={`cf-${field.id}`}
+                        type="text"
+                        value={formData.custom_fields[field.id] || ''}
+                        onChange={e => handleCustomFieldChange(field.id, e.target.value)}
+                        placeholder={field.label}
+                        disabled={submitting}
+                        className={inputCls(submitting)}
                       />
-                    </div>
-                    {uploadProgress < 100 && (
-                      <p className="text-xs text-gray-400 mt-2">
-                        {t.doNotClose}
-                      </p>
-                    )}
-                  </div>
-                )}
-
-                <div className="flex justify-end">
-                  <button
-                    type="submit"
-                    disabled={submitting}
-                    className="px-8 py-3.5 text-white text-sm font-bold tracking-wide hover:opacity-90 transition-opacity disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2.5"
-                    style={{ backgroundColor: primaryColor }}
-                  >
-                    {submitting ? (
-                      <>
-                        <Loader2 className="w-4 h-4 animate-spin" />
-                        {t.sending}
-                      </>
                     ) : (
-                      currentTexts.submitLabel
+                      <textarea
+                        id={`cf-${field.id}`}
+                        value={formData.custom_fields[field.id] || ''}
+                        onChange={e => handleCustomFieldChange(field.id, e.target.value)}
+                        placeholder={field.label}
+                        rows={4}
+                        disabled={submitting}
+                        className={`${inputCls(submitting)} resize-y`}
+                      />
                     )}
-                  </button>
-                </div>
+                  </Field>
+                ))}
               </div>
-            </form>
+            </Pane>
           )}
 
-          {/* Footer */}
-          <div className="bg-white border border-gray-200 px-6 py-5 text-center">
-            <div className="flex items-center justify-center gap-2 mb-1">
-              <p className="text-xs font-semibold text-gray-600">{t.confidentialChannel}</p>
-            </div>
-            <p className="text-xs text-gray-400 mb-2">
-              {t.footerAdminBy(channelConfig.company_name)}
-            </p>
-            <div className="flex justify-center gap-4 mb-2">
-              <a href="/privacidad" className="text-xs text-gray-500 hover:text-gray-700 underline">
-                {t.privacyPolicy}
-              </a>
-              <a href="/terminos" className="text-xs text-gray-500 hover:text-gray-700 underline">
-                {t.termsConditions}
-              </a>
-            </div>
-            <p className="text-xs text-gray-400">
-              {t.poweredBy}{' '}
-              <a
-                href="https://talmatech.com"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="font-medium text-gray-500 hover:text-gray-700 underline"
-              >
-                TALMATECH
-              </a>
-            </p>
-          </div>
+          {/* PASO N — Archivos */}
+          {channelConfig.allow_file_attachments && (
+            <Pane step={step++} title={t.sectionFiles}>
+              <div className="grid gap-2.5">
+                {files.length > 0 && (
+                  <ul ref={fileList} className="grid gap-2">
+                    {files.map((file, index) => (
+                      <li key={`${file.name}-${index}`}
+                        className="flex items-center justify-between gap-3 border border-neutral-200 bg-neutral-50 pl-4">
+                        <span className="flex min-w-0 items-center gap-3 py-3">
+                          <Paperclip aria-hidden="true" className="h-4 w-4 shrink-0 text-neutral-500" />
+                          <span className="truncate text-sm text-neutral-800">{file.name}</span>
+                          <span className="shrink-0 text-xs text-neutral-500 tabular-nums">
+                            {(file.size / 1024 / 1024).toFixed(1)} MB
+                          </span>
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => handleRemoveFile(index)}
+                          disabled={submitting}
+                          aria-label={t.removeFile(file.name)}
+                          className={`inline-flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center text-neutral-500 transition-colors hover:text-red-600 ${FOCUS_RING}`}
+                        >
+                          <X aria-hidden="true" className="h-4 w-4" />
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                )}
 
-        </div>
-      </div>
-    </>
+                {files.length < Math.min(channelConfig.max_files, SERVER_MAX_FILES) && (
+                  // `sr-only` y no `hidden`: con `hidden` el input no recibe
+                  // foco y el selector solo se abría con el ratón.
+                  // Parece una zona para soltar archivos, así que lo es: antes,
+                  // soltar uno aquí lo abría el navegador y se perdía lo escrito.
+                  <label
+                    onDragOver={(e) => { e.preventDefault(); if (!submitting) setDragging(true); }}
+                    onDragLeave={(e) => { if (!e.currentTarget.contains(e.relatedTarget as Node)) setDragging(false); }}
+                    onDrop={(e) => { e.preventDefault(); setDragging(false); addFiles(Array.from(e.dataTransfer.files)); }}
+                    className={`flex flex-col items-center justify-center gap-2.5 border border-dashed px-4 py-8 text-center transition-colors ${FOCUS_WITHIN_RING} ${
+                      submitting
+                        ? 'cursor-not-allowed border-neutral-200 bg-neutral-50'
+                        : dragging
+                        ? 'cursor-copy border-(--p-ui) bg-(--p-tint)'
+                        : 'cursor-pointer border-neutral-300 bg-neutral-50 hover:border-neutral-400 hover:bg-neutral-100'
+                    }`}
+                  >
+                    <span aria-hidden="true" className="inline-flex h-10 w-10 items-center justify-center border border-neutral-200 bg-white">
+                      <Upload className="h-5 w-5 text-neutral-600" />
+                    </span>
+                    <span className="text-[15px] font-medium text-neutral-800">{t.clickToSelect}</span>
+                    <span className="text-sm text-neutral-500">
+                      {[acceptedKinds(channelConfig.allowed_file_types, t), t.filesInfo(Math.min(channelConfig.max_files, SERVER_MAX_FILES), channelConfig.max_file_size_mb)]
+                        .filter(Boolean).join(' · ')}
+                    </span>
+                    <input
+                      ref={fileInput}
+                      type="file"
+                      multiple
+                      onChange={handleFileChange}
+                      className="sr-only"
+                      // Tipos y extensiones: hay sistemas que filtran por una y no por la otra.
+                      accept={[...new Set([...channelConfig.allowed_file_types, ...channelConfig.allowed_file_types.flatMap((m) => EXTENSIONS[m] ?? [])])].join(',')}
+                      disabled={submitting}
+                    />
+                  </label>
+                )}
+
+                {/* El `alert` va en un div: puesto en el <ul> le quitaba la
+                    semántica de lista. */}
+                {fileProblems.length > 0 && (
+                  <div role="alert" className="border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">
+                    <ul className="grid gap-1">
+                      {fileProblems.map((p, i) => <li key={i} className="break-words">{p}</li>)}
+                    </ul>
+                  </div>
+                )}
+              </div>
+            </Pane>
+          )}
+
+          {/* Enviar */}
+          <section className="border border-neutral-200 bg-white">
+            {submitting && (
+              <div className="border-b border-neutral-100 px-5 py-4 sm:px-6">
+                <div className="mb-2 flex items-center justify-between text-sm">
+                  {/* Solo la fase es `status`: con el porcentaje dentro, el
+                      lector de pantalla anunciaba cada número. */}
+                  <span role="status" className="font-medium text-neutral-700">
+                    {files.length > 0 && uploadProgress < 100 ? t.uploadingFiles : t.processing}
+                  </span>
+                  {files.length > 0 && uploadProgress < 100 && (
+                    <span aria-hidden="true" className="font-semibold text-neutral-900 tabular-nums">{uploadProgress}%</span>
+                  )}
+                </div>
+                <div className="h-1.5 overflow-hidden bg-neutral-100">
+                  <div
+                    className="h-full bg-(--p-ui) transition-[width] duration-300 ease-out motion-reduce:transition-none"
+                    style={{ width: `${uploadProgress}%` }}
+                  />
+                </div>
+                {uploadProgress < 100 && (
+                  <p className="mt-2 text-sm text-neutral-500">{t.doNotClose}</p>
+                )}
+              </div>
+            )}
+
+            {/* Qué pasa después, dicho ANTES de pulsar: quien duda si enviar
+                está calculando si va a perder el hilo del caso. */}
+            <p className="flex gap-3 border-b border-neutral-100 px-5 py-4 text-[15px] leading-relaxed text-neutral-700 sm:px-6">
+              <KeyRound aria-hidden="true" className="mt-[3px] h-[18px] w-[18px] shrink-0 text-neutral-500" />
+              <span>{t.beforeSubmitNote}</span>
+            </p>
+
+            {error && (
+              <p role="alert" className="flex gap-3 border-b border-neutral-100 px-5 py-4 text-sm text-red-700 sm:px-6">
+                <AlertCircle aria-hidden="true" className="mt-0.5 h-4 w-4 shrink-0" />
+                {error}
+              </p>
+            )}
+
+            <div className="flex px-5 py-4 sm:justify-end sm:px-6">
+              <button
+                ref={submitButton}
+                type="submit"
+                disabled={submitting}
+                className={`inline-flex min-h-12 w-full cursor-pointer items-center justify-center gap-2.5 bg-(--p) px-7 text-base font-semibold text-(--on-p) transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto ${FOCUS_RING}`}
+              >
+                {submitting ? (
+                  <>
+                    <Loader2 aria-hidden="true" className="h-4 w-4 animate-spin motion-reduce:animate-none" />
+                    {t.sending}
+                  </>
+                ) : (
+                  currentTexts.submitLabel
+                )}
+              </button>
+            </div>
+          </section>
+        </form>
+      )}
+
+      <ChannelFooter company={company} lang={lang} />
+    </ChannelPage>
   );
 }

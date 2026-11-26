@@ -2,11 +2,11 @@
 
 const API_URL = import.meta.env.VITE_API_URL || '/api';
 
-interface ApiResponse<T = any> {
+interface ApiResponse<T = unknown> {
   success: boolean;
   message?: string;
   data?: T;
-  errors?: any;
+  errors?: unknown;
 }
 
 // Manejo de respuestas

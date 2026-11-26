@@ -1,97 +1,99 @@
 // src/pages/NotFoundPage.tsx
-import { Home, ArrowLeft } from 'lucide-react';
-import { Link } from 'react-router-dom';
+// ═══════════════════════════════════════════════════════════════════════════
+// LA 404 · rehecha el 24-nov-2026
+//
+// Tenía el diseño de antes del rediseño: su propio navbar y su propio pie, la
+// familia gray en vez de neutral, y tuteaba («la página que buscas»). Ahora
+// lleva el navbar, el pie y la tipografía del sitio, y habla de usted.
+//
+// No termina en el formulario de contacto, como las demás (PageShell): quien
+// llega aquí buscaba otra cosa, no una demo. En su lugar, a dónde podía ir.
+// Y una línea para quien buscaba el buzón de su organización: puede ser alguien
+// que quiere denunciar con un enlace mal copiado, y ese enlace no lo tenemos
+// nosotros, se lo da su organización.
+//
+// `noindex` mientras se ve: el servidor contesta 200 a cualquier ruta (es una
+// SPA), y sin esto un buscador podría guardar la 404 como una página más.
+// ═══════════════════════════════════════════════════════════════════════════
+import { useEffect } from 'react';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { HERO_H1 } from '../components/landing/blocks';
+import { Wrap } from '../components/landing/ui';
+import Footer from '../components/shared/Footer';
+import Navbar from '../components/shared/Navbar';
+import { SOLUTIONS } from '../components/shared/solutions';
+
+const PAGES = [
+  { to: '/producto', label: 'Producto', text: 'Cómo se reporta, cómo se atiende cada caso y qué ve la dirección.' },
+  ...SOLUTIONS,
+  { to: '/precios', label: 'Precios', text: 'Los planes y lo que incluye cada uno.' },
+];
 
 export default function NotFoundPage() {
+  const navigate = useNavigate();
+  // «default» es la primera entrada: no hay página anterior DENTRO del sitio,
+  // y «volver» sacaría a la persona a donde venía (un buscador, otra web).
+  const canGoBack = useLocation().key !== 'default';
+
+  useEffect(() => {
+    const before = document.title;
+    document.title = 'Página no encontrada | TALMA TECH';
+    const robots = document.querySelector('meta[name="robots"]');
+    const indexed = robots?.getAttribute('content');
+    robots?.setAttribute('content', 'noindex');
+    return () => {
+      document.title = before;
+      if (robots && indexed) robots.setAttribute('content', indexed);
+    };
+  }, []);
+
   return (
-    <div className="min-h-screen bg-white flex flex-col">
-      {/* Navigation */}
-      <nav className="border-b border-gray-100">
-        <div className="max-w-7xl mx-auto px-6 lg:px-8">
-          <div className="flex items-center justify-between h-20">
-            <Link to="/" className="flex items-center gap-3">
-              <div className="w-10 h-10 bg-brand-blue flex items-center justify-center">
-              <img src="/logo-talma.webp" alt="Talma Tech Logo"  className="object-center object-contain"/>
+    <>
+      <Navbar />
+      {/* `contenido`: destino del «Saltar al contenido» y del foco al cambiar de página (App.tsx). */}
+      <main id="contenido" tabIndex={-1} className="overflow-x-clip outline-none">
+        <section className="bg-linear-to-b from-brand-blue/4 to-white to-70% pt-16">
+          <Wrap className="grid gap-12 py-14 sm:py-20 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-16">
+            <div>
+              <h1 className={HERO_H1}>Esta página no existe.</h1>
+              <p className="mt-6 max-w-[40ch] text-[clamp(17px,1.5vw,19px)] leading-relaxed text-neutral-700">
+                Puede que el enlace esté mal escrito o que la página haya cambiado de dirección.
+              </p>
+              <div className="mt-8 flex flex-wrap gap-3">
+                <Link to="/"
+                  className="inline-flex h-12 items-center rounded-md bg-brand-blue px-[22px] text-base font-medium text-white transition-colors hover:bg-brand-blue/90">
+                  Ir al inicio
+                </Link>
+                {canGoBack && (
+                  <button type="button" onClick={() => navigate(-1)}
+                    className="inline-flex h-12 cursor-pointer items-center rounded-md border border-neutral-300 bg-white px-[22px] text-base font-medium text-neutral-900 transition-colors hover:border-brand-blue hover:text-brand-blue">
+                    Volver a la página anterior
+                  </button>
+                )}
+              </div>
+              <p className="mt-10 max-w-[44ch] border-t border-neutral-200 pt-6 text-[15.5px] leading-relaxed text-neutral-600">
+                ¿Busca el buzón de su organización para hacer un reporte? Ese enlace, o su código QR, se lo da su propia organización.
+              </p>
             </div>
-              <div>
-                <span className="text-xl font-bold tracking-tight text-brand-blue">TALMA</span>
-                <span className="text-xl font-bold tracking-tight text-black">TECH</span>
-              </div>
-            </Link>
 
-            <Link 
-              to="/" 
-              className="flex items-center gap-2 text-sm font-medium text-gray-700 hover:text-brand-blue transition-colors"
-            >
-              <ArrowLeft className="w-4 h-4" />
-              Volver al inicio
-            </Link>
-          </div>
-        </div>
-      </nav>
-
-      {/* 404 Content */}
-      <main className="flex-1 flex items-center justify-center px-6 py-24">
-        <div className="max-w-2xl mx-auto text-center">
-
-          {/* Error Code */}
-          <div className="mb-6">
-            <h1 className="text-8xl font-black text-black mb-2">404</h1>
-            <div className="h-1 w-24 bg-brand-blue mx-auto"></div>
-          </div>
-
-          {/* Error Message */}
-          <h2 className="text-3xl font-bold text-black mb-4">
-            Página no encontrada
-          </h2>
-          
-          <p className="text-lg text-gray-600 mb-12 leading-relaxed max-w-lg mx-auto">
-            Lo sentimos, la página que buscas no existe o ha sido movida. 
-            Verifica la URL o regresa al inicio para encontrar lo que necesitas.
-          </p>
-
-          {/* Action Buttons */}
-          <div className="flex flex-col sm:flex-row gap-4 justify-center">
-            <Link 
-              to="/" 
-              className="inline-flex items-center justify-center px-8 py-4 bg-brand-blue text-white font-bold hover:bg-brand-blue/90 transition-all shadow-lg shadow-brand-blue/20 group"
-            >
-              <Home className="w-5 h-5 mr-2" />
-              Ir al inicio
-            </Link>
-            
-            <button 
-              onClick={() => window.history.back()}
-              className="inline-flex items-center justify-center px-8 py-4 border-2 border-gray-200 text-black font-bold hover:border-brand-blue hover:text-brand-blue transition-all"
-            >
-              <ArrowLeft className="w-5 h-5 mr-2" />
-              Página anterior
-            </button>
-          </div>
-
-
-        </div>
+            <nav aria-label="Páginas del sitio">
+              <p className="mb-2 text-[13px] font-medium text-neutral-600">Quizá buscaba</p>
+              <ul>
+                {PAGES.map((p) => (
+                  <li key={p.to}>
+                    <Link to={p.to}
+                      className="group grid gap-1 border-t border-neutral-200 py-4 sm:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] sm:items-baseline sm:gap-6">
+                      <span className="font-display text-xl font-semibold tracking-[-.03em] text-neutral-950 transition-colors group-hover:text-brand-blue">{p.label}</span>
+                      <span className="text-[15.5px] leading-relaxed text-neutral-600">{p.text}</span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </nav>
+          </Wrap>
+        </section>
       </main>
-
-      {/* Footer */}
-      <footer className="py-8 px-6 border-t border-gray-100 bg-brand-bone/30">
-        <div className="max-w-7xl mx-auto">
-          <div className="flex flex-col md:flex-row justify-between items-center gap-4">
-            <Link to="/" className="flex items-center gap-2">
-              <div className="w-8 h-8 bg-brand-blue flex items-center justify-center">
-                <Home className="w-5 h-5 text-white" />
-              </div>
-              <div>
-                <span className="font-bold text-brand-blue">TALMA</span>
-                <span className="font-bold text-black">TECH</span>
-              </div>
-            </Link>
-            <p className="text-sm text-gray-600">
-              © 2025 TALMA TECH. Todos los derechos reservados.
-            </p>
-          </div>
-        </div>
-      </footer>
-    </div>
+      <Footer />
+    </>
   );
 }
