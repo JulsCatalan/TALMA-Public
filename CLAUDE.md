@@ -27,12 +27,10 @@ no se parece en nada a un problema de puertos y costó encontrar. Si hace
 falta otro puerto, hay que añadirlo también a `allowedOrigins` en
 `../TALMA-Cliente/src/app.js`.
 
-> **Commiteado y empujado a `develop` el 25-nov-2026, SIN merge a `main`.**
-> Render despliega desde `main`, así que producción sigue con la versión
-> anterior. **El merge espera a `POST /api/contact-requests`** en Cliente
-> (decisión de Juls, ver «Pendientes»): sin él, el formulario de «Agendar una
-> demo» de todas las páginas fallaría siempre. `main` es ancestro de
-> `develop`, así que el merge es un avance rápido.
+> **Desplegado en producción el 26-nov-2026** (`64141b5`, `main` = `develop`).
+> Render despliega solo desde `main` y tardó menos de un minuto. Se esperó a
+> que Cliente tuviera `POST /api/contact-requests` respondiendo 201 en
+> producción, para que «Agendar una demo» no saliera fallando.
 >
 > **No hacer `stash drop`:** el `stash@{0}` es el respaldo de antes del rediseño.
 > Antes de tocar nada, mira `git status` y `git diff`.
@@ -350,14 +348,14 @@ con los metadatos quitados por el servidor.
   público**. La sección de precios SÍ funciona (los 6 planes están
   sembrados), pero para abrir `/canal/:slug` hay que sembrar primero:
   `cd ../TALMA-Cliente && npm run seed`.
-- **⚠️ El merge a `main` espera a `POST /api/contact-requests`.** Cliente ya
-  está desplegado (`5e7ea18`, 25-nov-2026) con la consulta por código y el
-  catálogo nuevo, así que eso ya no bloquea. Lo que bloquea ahora es el
-  contacto: en producción el endpoint da 404, y producción hoy no tiene
-  formulario, solo enlaces de correo. Juls eligió **pedirle el endpoint a
-  Cliente y desplegar Public después**. El contrato que Public ya manda (tipado
-  en `contact.api.ts`) se le pasó a la sesión de Cliente el 25-nov.
-  **Comprobado contra producción el 25-nov**, solo lectura: el catálogo nuevo,
+- ✅ **Desplegado el 26-nov-2026**, después de Cliente (`5e7ea18`: consulta por
+  código y catálogo nuevo; `bdbe600`: el contacto). **Comprobado en
+  `talmatech.com` ya publicado**, con la API real: las 11 páginas sin errores ni
+  scroll lateral a 500 px, los 4 planes en Precios, `/nosotros` da la 404, el
+  canal de `empresa-demo` y su consulta (un código inventado da «no
+  encontramos»), y el contacto contesta 201 con el señuelo lleno, que no guarda
+  nada. `robots.txt`, `sitemap.xml`, `og-image.png` y el icono responden.
+  Antes del merge, el 25-nov y solo lectura: el catálogo nuevo,
   la configuración del canal (ahora con HEIC, MOV y M4A), el 404
   `tracking_not_found` de la consulta y el CORS desde `talmatech.com` (`www`
   redirige al dominio sin `www`). **Producción apunta a la base de TESTING**, a
