@@ -463,9 +463,15 @@ Todo respeta «reducir movimiento».
    Estándar») sale solo en desarrollo, con su aviso. En producción no sale
    hasta que `FINE.sourceUrl` tenga el enlace al art. 994 de la LFT.
 3. **La tabla de normas** (`Compliance.tsx`) necesita la revisión del abogado.
-4. **`POST /contact-requests` no existe** en Cliente. Hasta entonces el
-   formulario de contacto falla, lo dice y ofrece `contacto@`. Lo que manda
-   está tipado en `contact.api.ts`; como pregunta NO manda los campos de demo.
+4. **`POST /contact-requests`** está en Cliente desde `f1b6992` (25-nov-2026),
+   pero su tabla (`contact_requests`) necesita una migración que corre Juls: sin
+   ella, un envío válido da 500. Si falla, el formulario lo dice y ofrece
+   `contacto@`. Lo que manda está tipado en `contact.api.ts`; como pregunta NO
+   manda los campos de demo. Los `maxLength` son los topes del servidor
+   (`CONTACT_LIMITS`), y `website` es un señuelo para bots: fuera de pantalla,
+   del tabulador y de los lectores de pantalla; lleno, el servidor contesta 201
+   y no guarda nada. **El servidor no le manda correo a quien escribe**, así
+   que la pantalla de «enviado» es su único acuse.
 
 **Iconos 3D:** Fluent Emoji (MIT) en `public/landing/icons/*.webp`; el
 crédito está en el pie.

@@ -7,9 +7,10 @@
 // salen del árbol de foco con `inert` (si no, el tabulador entraría en
 // campos invisibles). Los valores plegados NO se envían en una pregunta.
 //
-// Envía a `POST /contact-requests` de la API de Cliente, que TODAVÍA NO
-// EXISTE (ver contact.api.ts). Mientras tanto el envío falla y el formulario
-// lo dice, con el correo de contacto. Nunca enseña «recibido» si no lo fue.
+// Envía a `POST /contact-requests` de la API de Cliente (ver contact.api.ts).
+// Si falla, el formulario lo dice y ofrece el correo de contacto. Nunca enseña
+// «recibido» si no lo fue: es el único acuse que recibe esa persona, porque el
+// servidor no le manda correo.
 //
 // Cualquier «Agendar una demo» de la página dispara OPEN_DEMO_EVENT: esta
 // sección lo escucha, se pone en modo demo, baja hasta aquí y enfoca el
@@ -17,7 +18,7 @@
 // ═══════════════════════════════════════════════════════════════════════════
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
-import { ContactError, contactApi, type ContactIntent } from '../../api/contact.api';
+import { CONTACT_LIMITS, ContactError, contactApi, type ContactIntent } from '../../api/contact.api';
 import { OPEN_DEMO_EVENT, prefersReducedMotion } from './motion';
 import RevealText from './RevealText';
 import { Segmented, Wrap } from './ui';
@@ -88,7 +89,7 @@ export default function Contact({ hasFree, plansHref = '#precios' }: { hasFree: 
   const okRef = useRef<HTMLDivElement>(null);
 
   const [intent, setIntent] = useState<ContactIntent>('demo');
-  const [v, setV] = useState({ name: '', organization: '', email: '', phone: '', message: '', organization_type: ORG_TYPES[0].value, reporters: REPORTERS[0].value });
+  const [v, setV] = useState({ name: '', organization: '', email: '', phone: '', message: '', website: '', organization_type: ORG_TYPES[0].value, reporters: REPORTERS[0].value });
   const [errors, setErrors] = useState<Partial<Record<Field, string>>>({});
   const [sending, setSending] = useState(false);
   const [failure, setFailure] = useState<string | null>(null);
@@ -141,6 +142,7 @@ export default function Contact({ hasFree, plansHref = '#precios' }: { hasFree: 
         // Los campos de la demo solo viajan en una demo: plegados no cuentan.
         ...(isDemo ? { organization_type: v.organization_type, reporters: v.reporters } : {}),
         message: v.message.trim() || undefined,
+        ...(v.website ? { website: v.website } : {}),
       });
       setSentTo(v.email.trim());
     } catch (err) {
@@ -203,18 +205,18 @@ export default function Contact({ hasFree, plansHref = '#precios' }: { hasFree: 
                 <form onSubmit={submit} noValidate className="mt-7 grid gap-[18px]">
                   <div className="grid gap-[18px] sm:grid-cols-2">
                     <F id="c-name" label="Nombre" error={errors.name}>
-                      <input ref={firstField} id="c-name" autoComplete="name" value={v.name} onChange={(e) => set('name')(e.target.value)} className={input} {...err('name')} />
+                      <input ref={firstField} id="c-name" autoComplete="name" maxLength={CONTACT_LIMITS.name} value={v.name} onChange={(e) => set('name')(e.target.value)} className={input} {...err('name')} />
                     </F>
                     <F id="c-organization" label="Organización" error={errors.organization}>
-                      <input id="c-organization" autoComplete="organization" value={v.organization} onChange={(e) => set('organization')(e.target.value)} className={input} {...err('organization')} />
+                      <input id="c-organization" autoComplete="organization" maxLength={CONTACT_LIMITS.organization} value={v.organization} onChange={(e) => set('organization')(e.target.value)} className={input} {...err('organization')} />
                     </F>
                   </div>
                   <div className="grid gap-[18px] sm:grid-cols-2">
                     <F id="c-email" label="Correo" error={errors.email}>
-                      <input id="c-email" type="email" autoComplete="email" value={v.email} onChange={(e) => set('email')(e.target.value)} className={input} {...err('email')} />
+                      <input id="c-email" type="email" autoComplete="email" maxLength={CONTACT_LIMITS.email} value={v.email} onChange={(e) => set('email')(e.target.value)} className={input} {...err('email')} />
                     </F>
                     <F id="c-phone" label="Teléfono" optional>
-                      <input id="c-phone" type="tel" autoComplete="tel" value={v.phone} onChange={(e) => set('phone')(e.target.value)} className={input} />
+                      <input id="c-phone" type="tel" autoComplete="tel" maxLength={CONTACT_LIMITS.phone} value={v.phone} onChange={(e) => set('phone')(e.target.value)} className={input} />
                     </F>
                   </div>
 
@@ -234,8 +236,17 @@ export default function Contact({ hasFree, plansHref = '#precios' }: { hasFree: 
                   </div>
 
                   <F id="c-message" label={<Swap k={intent}>{isDemo ? 'Mensaje' : 'Su pregunta'}</Swap>} optional={isDemo} error={errors.message}>
-                    <textarea id="c-message" value={v.message} onChange={(e) => set('message')(e.target.value)} className={`${input} min-h-[110px] resize-y`} {...err('message')} />
+                    <textarea id="c-message" maxLength={CONTACT_LIMITS.message} value={v.message} onChange={(e) => set('message')(e.target.value)} className={`${input} min-h-[110px] resize-y`} {...err('message')} />
                   </F>
+
+                  {/* Señuelo para bots. Fuera de la pantalla con CSS y no con
+                      type="hidden", que algunos bots saben saltarse; fuera del
+                      tabulador y de los lectores de pantalla, así que una persona
+                      no lo llena nunca. Lleno, el servidor finge el éxito. */}
+                  <div aria-hidden="true" className="absolute -left-[9999px] h-px w-px overflow-hidden">
+                    <label htmlFor="c-website">Sitio web</label>
+                    <input id="c-website" name="website" type="text" tabIndex={-1} autoComplete="off" value={v.website} onChange={(e) => set('website')(e.target.value)} />
+                  </div>
 
                   <button type="submit" disabled={sending}
                     className="h-[52px] w-full cursor-pointer rounded-md bg-white text-base font-semibold text-brand-blue transition-colors hover:bg-white/90 disabled:cursor-wait disabled:opacity-70">
