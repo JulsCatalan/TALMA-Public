@@ -1,8 +1,6 @@
 // src/components/landing/Audience.tsx
 // «Para quién»: las escuelas primero (el público principal), y después los
-// demás lugares donde mucha gente tiene algo que decir. Dirección y RH iban
-// en navy; Juls no los quiso así (19-nov-2026), y ahora son tarjetas blancas
-// como el resto de la sección.
+// demás lugares donde mucha gente tiene algo que decir.
 import type { ReactNode } from 'react';
 import { RECORD_TYPE } from '../../theme/semantics';
 import RevealText from './RevealText';
@@ -21,8 +19,7 @@ export type Org = { icon: string; title: string; text: string };
 
 /**
  * Una tarjeta grande a la izquierda y las organizaciones (o las personas que
- * reportan) a la derecha. Lo usan «Para quién» y las páginas de Escuelas y
- * Empresas, que necesitan el mismo trazo con otro contenido.
+ * reportan) a la derecha.
  */
 export function WhoGrid({ icon, title, children, orgs }: { icon: string; title: string; children: ReactNode; orgs: Org[] }) {
   return (

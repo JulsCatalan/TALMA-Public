@@ -1,12 +1,6 @@
 // src/components/legal/LegalLayout.tsx
 // El marco de las tres páginas legales (privacidad, términos y cookies), con
 // el mismo sistema visual que la landing.
-//
-// ⚠️ AQUÍ SOLO VIVE EL FORMATO. El texto legal lo redactó un abogado y está en
-// cada página, palabra por palabra: estas piezas lo envuelven sin tocarlo. Si
-// una pieza nueva necesitara reescribir una frase para encajar, la pieza está
-// mal, no la frase. Comprobado al rehacerlas (19-nov-2026) comparando el texto
-// de las tres páginas antes y después: idéntico.
 import { useEffect, useId, useState, type ReactNode } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import Footer from '../shared/Footer';
@@ -22,11 +16,7 @@ const DOCS = [
   { to: '/cookies', label: 'Política de cookies' },
 ];
 
-/**
- * Qué sección se está leyendo, para marcarla en el índice. Cuenta como
- * «actual» la última cuyo título ya pasó el tercio superior de la pantalla:
- * así una sección corta al final también llega a marcarse.
- */
+/** Qué sección se está leyendo, para marcarla en el índice. */
 function useActiveSection(ids: string[]): string | null {
   const [active, setActive] = useState<string | null>(ids[0] ?? null);
   useEffect(() => {
@@ -87,9 +77,7 @@ export default function LegalLayout({ title, meta, sections, children }: {
   const tocId = useId();
 
   // El título de la pestaña del navegador sale del documento abierto, como en
-  // las demás páginas (PageShell). Antes las tres decían el de la landing.
-  // El scroll al cambiar de documento ya lo hace App.tsx; tenerlo aquí también
-  // mandaba arriba a quien volvía con «atrás».
+  // las demás páginas (PageShell).
   useEffect(() => {
     const doc = DOCS.find((d) => d.to === pathname);
     if (!doc) return;

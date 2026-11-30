@@ -1,13 +1,5 @@
 // src/components/landing/blocks.tsx
-// ═══════════════════════════════════════════════════════════════════════════
-// LAS PIEZAS DE LAS PÁGINAS NUEVAS (Producto, Precios, Escuelas, Empresas, Nosotros)
-//
-// Juls rechazó la primera ronda de estas páginas porque «no se parecía en
-// nada» a la landing aprobada (21-nov-2026). Para que no vuelva a pasar, aquí
-// NO hay un estilo nuevo: son los mismos títulos, tarjetas, márgenes y
-// fondos de las secciones de la landing, sacados a componentes para no
-// copiar las clases en cada página.
-// ═══════════════════════════════════════════════════════════════════════════
+// LAS PIEZAS DE LAS PÁGINAS NUEVAS (Producto, Precios, Escuelas, Empresas.
 import { useEffect, type ReactNode } from 'react';
 import type { Org } from './Audience';
 import { Link } from 'react-router-dom';
@@ -26,8 +18,7 @@ export const H2 = 'font-display text-[clamp(34px,5vw,68px)] leading-[1.02] font-
 
 /**
  * El marco de cada página: navbar, el contenido y, al final, el mismo cierre
- * con formulario de contacto que la landing. Así «Agendar una demo» funciona
- * igual en todas: baja hasta el formulario de esta misma página.
+ * con formulario de contacto que la landing.
  */
 export function PageShell({ title, children }: { title: string; children: ReactNode }) {
   const { catalog } = useCatalog();
@@ -91,12 +82,7 @@ function HeroActions({ className = '' }: { className?: string }) {
 
 /**
  * El arranque de una página. Es el hero de la landing sin su alto de pantalla
- * completa: ese lo tiene solo el inicio.
- *
- * Dos formas (Juls, 22-nov-2026: las páginas se veían todas iguales):
- * · `split`: texto a la izquierda y maqueta a la derecha, como la landing.
- * · `stacked`: texto centrado y la maqueta debajo, a lo ancho. Sirve cuando la
- *   maqueta es una lista ancha, que en media columna se ve chica.
+ * completa:
  */
 export function PageHero({ title, lead, visual, layout = 'split' }: { title: string; lead: string; visual: ReactNode; layout?: 'split' | 'stacked' }) {
   const caption = <p className="mt-2.5 text-right text-xs text-neutral-600">Datos de ejemplo</p>; // 600: sobre el degradado, el 500 se quedaba en 4.3:1
@@ -130,8 +116,8 @@ export function PageHero({ title, lead, visual, layout = 'split' }: { title: str
 }
 
 /**
- * Una tarjeta de texto. Sobre fondo blanco va en neutral-50; sobre una
- * sección `alt` (neutral-50), en blanco con borde, igual que en la landing.
+ * Una tarjeta de texto. Sobre fondo blanco va en neutral-50; sobre una sección
+ * `alt` (neutral-50), en blanco con borde, igual que en la landing.
  */
 export function Cell({ onAlt = false, icon, tag, title, children }: {
   onAlt?: boolean;
@@ -165,10 +151,7 @@ export function Cells({ cols = 3, children }: { cols?: 2 | 3 | 4; children: Reac
 
 export type CaseItem = { tag: Tone; title: string; text: string };
 
-/**
- * Los casos como filas con una línea entre ellas, no como tarjetas: un caso es
- * una historia, y en fila se lee como tal. En una sección navy va `dark`.
- */
+/** Los casos como filas con una línea entre ellas, no como tarjetas: */
 export function CaseList({ cases, dark = false }: { cases: CaseItem[]; dark?: boolean }) {
   return (
     <ul className={`border-b ${dark ? 'border-white/20' : 'border-neutral-200'}`}>
@@ -188,7 +171,7 @@ export function CaseList({ cases, dark = false }: { cases: CaseItem[]; dark?: bo
 
 /**
  * El título se queda fijo a la izquierda mientras a la derecha baja el
- * contenido largo (una tabla). En el celular, uno sobre otro.
+ * contenido largo (una tabla).
  */
 export function StickySplit({ title, lead, note, children }: { title: string; lead?: string; note?: string; children: ReactNode }) {
   return (
@@ -208,7 +191,7 @@ export function StickySplit({ title, lead, note, children }: { title: string; le
 
 /**
  * Quién reporta, en fila y sin tarjetas: icono, nombre y lo que suele contar,
- * separados por una línea arriba. Es la alternativa ligera a `WhoGrid`.
+ * separados por una línea arriba.
  */
 export function PeopleRow({ people }: { people: Org[] }) {
   return (

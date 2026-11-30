@@ -1,12 +1,6 @@
 // src/pages/ProductPage.tsx
-// ═══════════════════════════════════════════════════════════════════════════
-// PRODUCTO · ronda 3 de la maqueta de páginas, aprobada por Juls el 22-nov-2026
-//
-// Ordenada por quién usa TALMA: quien reporta, quien atiende y quien dirige.
-// Todo lo que enseña ya existe en el producto. Lo que depende del plan
-// («desde el plan Estándar») se LEE del catálogo, igual que los precios: si
-// mañana el resumen mensual pasa a otro plan, esta página cambia sola.
-// ═══════════════════════════════════════════════════════════════════════════
+// PRODUCTO · ronda 3 de la maqueta de páginas, aprobada por Juls el
+// 22-nov-2026 Ordenada por quién usa TALMA:
 import { Link } from 'react-router-dom';
 import { since, sinceText } from '../components/landing/format';
 import { Cell, Cells, PageHero, PageShell, Section, SectionHead } from '../components/landing/blocks';

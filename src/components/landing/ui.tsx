@@ -38,8 +38,7 @@ type SegOption<T extends string> = { value: T; label: ReactNode };
 
 /**
  * Interruptor de dos o más opciones con una píldora que se desliza hasta la
- * elegida. La píldora se mide del botón real, así que sigue funcionando
- * aunque cambie el texto o el ancho de la pantalla.
+ * elegida.
  */
 export function Segmented<T extends string>({
   options, value, onChange, label, dark = false, full = false,

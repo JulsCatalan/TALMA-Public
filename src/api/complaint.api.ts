@@ -10,16 +10,7 @@ import type {
 const STATUSES = ["received", "in_review", "closed"];
 const RECORD_TYPES = ["complaint", "grievance", "suggestion"];
 
-/**
- * El nombre con el que sale un adjunto en modo anónimo. El nombre original
- * puede delatar a quien envía («Grabación Juan Pérez.m4a», «IMG_jperez.jpg»)
- * y la empresa lo ve al descargarlo. Se conserva la extensión porque el
- * servidor la valida junto con el tipo y los bytes.
- *
- * OJO: esto no quita los METADATOS de dentro del archivo (el GPS y la hora de
- * una foto, el modelo del teléfono). Eso solo se puede hacer bien en el
- * servidor; se le pasó a Cliente el 24-nov-2026.
- */
+/** El nombre con el que sale un adjunto en modo anónimo. */
 function anonymousName(file: File, index: number) {
   const ext = file.name.match(/\.[a-z0-9]{1,5}$/i)?.[0].toLowerCase() ?? "";
   return `adjunto-${index + 1}${ext}`;
@@ -34,8 +25,7 @@ function isTracking(v: unknown): v is PublicTracking {
 
 /**
  * El fallo de un envío, con lo que la pantalla necesita para explicarlo en el
- * idioma elegido. `status` 0 = sin respuesta (red caída, envío cancelado).
- * `message` es el del servidor, si mandó uno.
+ * idioma elegido.
  */
 export class SubmitError extends Error {
   status: number;
@@ -48,10 +38,8 @@ export class SubmitError extends Error {
 
 export const complaintApi = {
   /**
-   * Submit public complaint / grievance / suggestion
-   * POST /api/complaints/public/:slug/submit
-   *
-   * onProgress: callback con porcentaje 0-100 durante la subida
+   * Submit public complaint / grievance / suggestion POST
+   * /api/complaints/public/:slug/submit onProgress:
    */
   submitPublic: (
     slug: string,
@@ -103,19 +91,7 @@ export const complaintApi = {
     });
   },
 
-  /**
-   * Consultar un registro por su código de seguimiento.
-   * POST /api/complaints/public/:slug/track · { tracking_code }
-   *
-   * POST y no GET: el código no puede ir en la URL, porque quedaría en los
-   * logs del servidor y en el historial del navegador. En una computadora
-   * compartida, eso basta para que otro vea el caso.
-   *
-   * «No existe» SOLO cuando el servidor lo dice con el contrato (404 con
-   * `error: 'tracking_not_found'`). Cualquier otra cosa —sin red, un error, o
-   * un backend que todavía no tiene esta ruta— es `unavailable`: a quien tiene
-   * un código válido no se le puede decir que su caso no existe.
-   */
+  /** Consultar un registro por su código de seguimiento. */
   trackPublic: async (slug: string, trackingCode: string): Promise<PublicTrackingLookup> => {
     let res: Response;
     try {

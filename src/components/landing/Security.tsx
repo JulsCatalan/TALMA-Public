@@ -1,8 +1,6 @@
 // src/components/landing/Security.tsx
-// Seguridad. Cada punto describe algo que el producto ya hace; no añadir
-// aquí nada que no esté implementado (ver CLAUDE.md: adjuntos validados por
-// MIME, extensión y bytes; límite de envíos por canal y remitente; los
-// adjuntos en S3 mx-central-1, la plataforma y la base en EE. UU.).
+// Seguridad. Cada punto describe algo que el producto ya hace; no añadir aquí
+// nada que no esté implementado (ver CLAUDE.md:
 import type { ReactNode } from 'react';
 import RevealText from './RevealText';
 import { Icon3D, Wrap } from './ui';
@@ -17,11 +15,7 @@ const POINTS: [string, string][] = [
   ['Límite de envíos', 'El canal frena envíos masivos para que nadie lo sature.'],
 ];
 
-/**
- * Icono y título a la izquierda, la lista de puntos a la derecha. Es el
- * trazo de esta sección; la página de Producto lo usa también para lo que
- * ve la dirección.
- */
+/** Icono y título a la izquierda, la lista de puntos a la derecha. */
 export function SplitList({ icon, title, points, id, alt = false, children }: {
   icon: string;
   title: string;

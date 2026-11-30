@@ -1,10 +1,5 @@
 // src/components/landing/Compliance.tsx
 // La tabla de normas, en tres columnas (Juls quitó «Qué pide, en corto»).
-//
-// ⚠️ PENDIENTE: el contenido de esta tabla necesita la revisión del abogado
-// antes de publicarse. En la maqueta llevaba un aviso de «pendiente»; en el
-// código no, porque ese aviso no puede salir en la página pública. Por eso
-// esta revisión es requisito para desplegar, no un detalle para después.
 import { LAWS } from './laws';
 import RevealText from './RevealText';
 import { Wrap } from './ui';

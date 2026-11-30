@@ -1,27 +1,6 @@
 // src/pages/PublicComplaintForm.tsx
-// ═══════════════════════════════════════════════════════════════════════════
-// EL FORMULARIO PÚBLICO DE DENUNCIAS · /canal/:slug
-//
-// Rediseñado el 24-nov-2026 con las piezas del panel de Cliente (aprobado por
-// Juls en https://claude.ai/artifact/KKxVyELvh7N8mX4pqMax6j). El marco vive en
-// components/channel/, compartido con la consulta por código. Lo que cambió:
-//
-// · Cada paso es una caja blanca con encabezado, como `Pane` en el panel.
-// · Funciona con CUALQUIER color de empresa: el texto sobre su color sale
-//   oscuro si el color es claro (antes un amarillo dejaba ilegible el botón).
-// · Campos a 16 px: a 14, el iPhone acerca la pantalla sola al tocar uno.
-// · El tipo de registro es un grupo de radios de verdad, y cada campo tiene
-//   su etiqueta asociada: antes un lector de pantalla no sabía qué se elegía
-//   ni a qué pregunta respondía cada campo.
-// · El selector de archivos se alcanza con el teclado (antes el input estaba
-//   `hidden` y solo se podía abrir con el ratón).
-//
-// Lo que NO cambió y no se toca sin pensarlo (ver CLAUDE.md):
-// · Al marcar «anónimo», los campos de identidad SALEN DEL DOM, y el envío no
-//   manda lo que se hubiera escrito antes de marcarlo.
-// · Lo que el canal acepta lo decide el backend; aquí solo se avisa antes.
-// · Los colores son de la empresa y no siguen ningún modo oscuro.
-// ═══════════════════════════════════════════════════════════════════════════
+// EL FORMULARIO PÚBLICO DE DENUNCIAS · /canal/:slug Rediseñado el 24-nov-2026
+// con las piezas del panel de Cliente (aprobado por Juls en.
 import { useState, useEffect, useRef } from 'react';
 import { Link, useLocation, useParams } from 'react-router-dom';
 import {
@@ -50,15 +29,6 @@ import type { RecordType } from '../types/complaint.types';
 /* -------------------------------------------------- */
 
 // Los textos (24-nov-2026, Juls: «corrígelo»):
-// · De usted, como el resto del sitio. Antes tuteaba.
-// · Los mensajes de éxito por defecto (salen si la empresa no escribió el suyo)
-//   no prometen un «equipo legal» que «se pondrá en contacto»: el formulario
-//   es de la empresa, no nuestro, y a quien envía en anónimo no se le puede
-//   contactar.
-// · El código de seguimiento sirve para CONSULTAR el caso
-//   (/canal/:slug/seguimiento). Esa promesa depende del endpoint de Cliente:
-//   Public no se despliega antes que él.
-// Los dos idiomas cambian a la par.
 const es = {
   // Record types
   complaintLabel: 'Denuncia',
@@ -305,12 +275,7 @@ const ALL_RECORD_TYPES = [
   { type: 'suggestion' as RecordType, icon: Lightbulb }
 ] as const;
 
-/**
- * Espejo de la lista del sistema (`src/utils/fileTypes.js` en el backend).
- * Solo se usa si el servidor no manda la suya; el servidor valida igualmente
- * MIME, extensión y los primeros bytes, así que esto no autoriza nada — solo
- * evita ofrecer al denunciante archivos que van a ser rechazados.
- */
+/** Espejo de la lista del sistema (`src/utils/fileTypes.js` en el backend). */
 const FALLBACK_FILE_TYPES = [
   'image/jpeg', 'image/jpg', 'image/png', 'image/gif', 'image/webp', 'image/heic',
   'video/mp4', 'video/quicktime', 'video/webm', 'video/x-msvideo',
@@ -318,12 +283,7 @@ const FALLBACK_FILE_TYPES = [
   'audio/ogg', 'audio/aac', 'audio/flac',
 ];
 
-/**
- * Las extensiones de cada tipo, espejo de `src/utils/fileTypes.js`. El servidor
- * exige que la extensión corresponda al tipo. `accept` en el selector es solo
- * una sugerencia: con «Todos los archivos» se podía elegir un PDF, esperar a
- * que subiera entero (hasta 500 MB) y recibir el rechazo al final.
- */
+/** Las extensiones de cada tipo, espejo de `src/utils/fileTypes.js`. */
 const EXTENSIONS: Record<string, string[]> = {
   'image/jpeg': ['.jpg', '.jpeg'], 'image/jpg': ['.jpg', '.jpeg'], 'image/png': ['.png'],
   'image/webp': ['.webp'], 'image/gif': ['.gif'], 'image/heic': ['.heic', '.heif'],
@@ -376,8 +336,7 @@ function getRecordTypeTexts(type: RecordType, t: Translations) {
 
 /**
  * «Imagen, video o audio»: las familias que el canal acepta de verdad, sacadas
- * de la lista EFECTIVA que manda el servidor. Así no se anuncia lo que se va
- * a rechazar.
+ * de la lista EFECTIVA que manda el servidor.
  */
 function acceptedKinds(types: string[], t: Translations) {
   const kinds = (['image', 'video', 'audio'] as const).filter((k) => types.some((m) => m.startsWith(`${k}/`)));
@@ -391,10 +350,7 @@ function acceptedKinds(types: string[], t: Translations) {
 /* Límites de caracteres */
 /* -------------------------------------------------- */
 
-// Los cortos son más estrictos que el servidor a propósito. Los largos son
-// los del servidor (`LIMITS` en submitPublicComplaint): sin ellos, un relato
-// de más de 20 000 caracteres se rechazaba DESPUÉS de subir todos los archivos,
-// con un mensaje que nombraba el campo interno y siempre en español.
+// Los cortos son más estrictos que el servidor a propósito.
 const CHAR_LIMITS = {
   title: 120,
   complainant_name: 100,
@@ -582,11 +538,7 @@ export default function PublicComplaintForm() {
             allowedFileTypes = [];
           }
         }
-        // Si no queda nada, se cae al RESPALDO, nunca a una lista vacía: esta
-        // lista alimenta el `accept` del selector, y ahí vacío significa
-        // «acepta cualquier cosa». El denunciante elegiría un PDF, esperaría
-        // la subida entera y el servidor se lo rechazaría al final. Ante la
-        // duda, la puerta se cierra — el servidor sigue siendo la autoridad.
+        // Si no queda nada, se cae al RESPALDO, nunca a una lista vacía:
         if (allowedFileTypes.length === 0) allowedFileTypes = FALLBACK_FILE_TYPES;
 
         const enabledTypes: RecordType[] =
@@ -657,22 +609,13 @@ export default function PublicComplaintForm() {
     }));
   };
 
-  /**
-   * Añade archivos, vengan del selector o soltados en la zona. Se queda con los
-   * que valen y dice cuáles no y por qué, junto a la zona y no en un aviso
-   * arriba a la derecha (en el celular, fuera de la vista). Antes, un solo
-   * archivo de más tamaño tiraba toda la selección.
-   */
+  /** Añade archivos, vengan del selector o soltados en la zona. */
   const addFiles = (selected: File[]) => {
     if (!isActiveChannel(channelConfig) || submitting) return;
     const maxFiles = Math.min(channelConfig.max_files, SERVER_MAX_FILES);
-    // El tope real es el MENOR de dos: el que puso el cliente para su canal
-    // y el que aplica el servidor según la familia del archivo (un video
-    // admite mucho más que una foto). Comprobando solo el del canal, un
-    // video legítimo se rechazaba aquí sin motivo, o una imagen enorme
-    // pasaba el filtro y moría tras subirse — que es el peor momento para
-    // decir que no. Sin tope de canal (null), manda solo el de la familia:
-    // `Math.min(null, 25)` daba 0 y rechazaba todo.
+    // El tope real es el MENOR de dos: el que puso el cliente para su canal y
+    // el que aplica el servidor según la familia del archivo (un video admite
+    // mucho más que una foto).
     const byFamily = channelConfig.file_size_limits_mb;
     const limitFor = (file: File): number => {
       const family = file.type.startsWith('image/') ? 'image'
@@ -727,9 +670,7 @@ export default function PublicComplaintForm() {
 
   /**
    * Enter en un campo de una línea envía el formulario (así funciona HTML), y
-   * los opcionales del final (lugar, área, preguntas de la empresa) van
-   * DESPUÉS de todos los obligatorios: el «Ir» del teclado del celular mandaba
-   * el reporte a medias, sin testigos ni archivos, y eso no se deshace.
+   * los opcionales del final (lugar, área.
    */
   const blockEnterSubmit = (e: React.KeyboardEvent<HTMLFormElement>) => {
     const el = e.target;
@@ -785,12 +726,7 @@ export default function PublicComplaintForm() {
 
       submittedRecordTypeRef.current = recordType;
 
-      // En anónimo no sale del navegador NADA de lo que identifica. Los campos
-      // salen del DOM al marcar la casilla, pero lo que se escribió ANTES de
-      // marcarla seguía en el estado y viajaba al servidor. El servidor lo
-      // descartaba al guardar, pero ya había viajado: comprobado el 24-nov-2026
-      // escribiendo nombre y correo y marcando «anónimo» después.
-      // `'anonymous'` es lo mismo que guarda el servidor en ese caso.
+      // En anónimo no sale del navegador NADA de lo que identifica.
       const anon = formData.is_anonymous;
       const base = {
         record_type: recordType,
@@ -830,9 +766,6 @@ export default function PublicComplaintForm() {
       setFolio(response.data.folio);
       setTrackingCode(response.data.tracking_code ?? '');
       // Los archivos que el servidor no pudo guardar (S3 caído, por ejemplo).
-      // El reporte sí se guardó, y antes la confirmación lo daba todo por
-      // recibido: quien denuncia podía borrar su única copia. En anónimo los
-      // nombres vuelven como `adjunto-N`; se traducen a los que la persona eligió.
       const failed = response.data.files_failed_names ?? [];
       setFailedFiles(failed.map((name) => {
         const n = anon ? name.match(/^adjunto-(\d+)/)?.[1] : undefined;
@@ -841,9 +774,7 @@ export default function PublicComplaintForm() {
       setSubmitted(true);
     } catch (err: unknown) {
       // El 429 y la falta de red llevan texto propio, de usted y en el idioma
-      // elegido. El 429 del servidor tutea porque lo comparte con el panel
-      // (Juls, 24-nov-2026: «debiese ser como "espere un momento"»). Los demás
-      // (un campo inválido, un archivo rechazado) traen el detalle del servidor.
+      // elegido.
       const message =
         err instanceof SubmitError
           ? err.status === 429 ? t.rateLimited
@@ -1007,11 +938,9 @@ export default function PublicComplaintForm() {
 
       {/* ---- Form ---- */}
       {isActiveChannel(channelConfig) && (
-        // `autoComplete="off"`: Chrome guarda lo que se escribe en un formulario
-        // enviado y lo sugiere después en otros campos con el mismo nombre, en
-        // ese perfil y en los que sincroniza. En una computadora compartida, el
-        // título de una denuncia aparecería como sugerencia. Los campos de
-        // identidad llevan su propio `autoComplete` y lo conservan.
+        // `autoComplete="off"`: Chrome guarda lo que se escribe en un
+        // formulario enviado y lo sugiere después en otros campos con el
+        // mismo nombre, en ese perfil y en los que sincroniza.
         <form onSubmit={handleSubmit} onKeyDown={blockEnterSubmit} autoComplete="off" className="grid gap-3">
 
           {/* PASO 1 — Tipo de registro. Radios de verdad: con teclado se
@@ -1434,8 +1363,6 @@ export default function PublicComplaintForm() {
                 {files.length < Math.min(channelConfig.max_files, SERVER_MAX_FILES) && (
                   // `sr-only` y no `hidden`: con `hidden` el input no recibe
                   // foco y el selector solo se abría con el ratón.
-                  // Parece una zona para soltar archivos, así que lo es: antes,
-                  // soltar uno aquí lo abría el navegador y se perdía lo escrito.
                   <label
                     onDragOver={(e) => { e.preventDefault(); if (!submitting) setDragging(true); }}
                     onDragLeave={(e) => { if (!e.currentTarget.contains(e.relatedTarget as Node)) setDragging(false); }}

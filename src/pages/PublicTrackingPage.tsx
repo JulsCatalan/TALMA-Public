@@ -1,22 +1,6 @@
 // src/pages/PublicTrackingPage.tsx
-// ═══════════════════════════════════════════════════════════════════════════
 // CONSULTAR UN CASO POR SU CÓDIGO · /canal/:slug/seguimiento · 24-nov-2026
-//
-// Juls: quien envió una denuncia, queja o sugerencia tiene que poder saber
-// qué pasó con ella, también si la envió en anónimo (los TRES tipos). Hasta
-// ahora el código de seguimiento no abría nada.
-//
-// Lo que se enseña es lo mínimo: tipo, folio, estado y fechas. Nunca el
-// contenido: quien tiene el código no tiene por qué ser quien lo envió.
-//
-// El código NO va en la URL (ni aquí ni en la petición) ni en el estado del
-// router: los dos quedan en el historial. Si llega desde la confirmación, pasa
-// en memoria (components/channel/handoff.ts).
-//
-// ⚠️ Depende de POST /api/complaints/public/:slug/track, que se encargó a
-// Cliente el 24-nov-2026. Sin él, la pantalla dice «no pudimos consultar»
-// (nunca «no existe»). No se despliega antes que el endpoint.
-// ═══════════════════════════════════════════════════════════════════════════
+// Juls:
 import { useEffect, useId, useRef, useState, type FormEvent } from 'react';
 import { Link, useLocation, useParams } from 'react-router-dom';
 import { AlertCircle, Check, Loader2, Lock } from 'lucide-react';

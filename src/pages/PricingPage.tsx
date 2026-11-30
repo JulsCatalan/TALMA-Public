@@ -1,20 +1,6 @@
 // src/pages/PricingPage.tsx
-// ═══════════════════════════════════════════════════════════════════════════
-// PRECIOS · ronda 3 de la maqueta de páginas, aprobada por Juls el 22-nov-2026
-//
-// Igual que la sección de la landing: NI UN PRECIO NI UN LÍMITE escrito aquí.
-// La rejilla es la misma pieza (`Pricing`), y la comparación se arma con los
-// campos de cada plan. Si el catálogo cambia en la base, esta página cambia sola.
-//
-// Lo que NO entró de la maqueta, a propósito:
-// · «…sube de plan»: los Términos dicen que el cambio se cobra desde el
-//   periodo siguiente y el sistema cobra la diferencia en el acto
-//   (`proration_behavior: 'always_invoice'`). Hasta que Juls y el abogado lo
-//   decidan, la página no promete ninguna de las dos.
-// · «…necesita factura»: Juls decidió (12-nov-2026) no mencionar el CFDI todavía.
-// · «Si no contrata, sigue en Gratis» al terminar la prueba: era falso. La
-//   prueba se convierte sola en suscripción el día 15, salvo que se cancele.
-// ═══════════════════════════════════════════════════════════════════════════
+// PRECIOS · ronda 3 de la maqueta de páginas, aprobada por Juls el
+// 22-nov-2026 Igual que la sección de la landing:
 import { useState, type ReactNode } from 'react';
 import { isFree, isQuoted, monthsText, planName, sortPlans, yearlyFreeMonths, type Package } from '../api/packages.api';
 import { Cell, Cells, H2, PageShell, Section, SectionHead } from '../components/landing/blocks';
@@ -32,11 +18,7 @@ type Row =
   | { group: string }
   | { label: string; cell: (p: Package) => ReactNode; field?: keyof Package };
 
-/**
- * Cada fila de la comparación sale de un campo del plan. `field` es el campo
- * del que depende: si el backend no lo manda (el catálogo de hoy), la fila no
- * se enseña en lugar de llenarse de rayas que dirían «no incluye».
- */
+/** Cada fila de la comparación sale de un campo del plan. */
 function rows(period: Period, legal: Package | null): Row[] {
   const price = (p: Package) => (period === 'yearly' && p.yearly_price_mxn != null ? p.yearly_price_mxn : p.monthly_price_mxn);
   return [
@@ -80,11 +62,7 @@ function rows(period: Period, legal: Package | null): Row[] {
   ];
 }
 
-/**
- * En escritorio, la tabla entera. En el celular no caben cuatro columnas: se
- * enseña un plan a la vez, con un interruptor arriba (empieza en Estándar,
- * que es el que se recomienda).
- */
+/** En escritorio, la tabla entera. En el celular no caben cuatro columnas: */
 function Comparison({ plans, period, legal }: { plans: Package[]; period: Period; legal: Package | null }) {
   const featured = Math.max(0, plans.findIndex((p) => p.tier_name === 'standard'));
   const [col, setCol] = useState(featured);

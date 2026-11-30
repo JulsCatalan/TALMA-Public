@@ -1,19 +1,6 @@
 // src/components/channel/ChannelChrome.tsx
-// ═══════════════════════════════════════════════════════════════════════════
-// EL MARCO DEL CANAL PÚBLICO · rediseño aprobado por Juls el 24-nov-2026
-//
-// Las piezas del panel de Cliente (`Pane`: caja blanca con encabezado, esquina
-// recta, la familia neutral) con los colores de CADA EMPRESA, no los nuestros.
-// Lo usan el formulario de denuncias y la consulta por código, para que las
-// dos pantallas sean la misma cosa.
-//
-// Regla del panel que aquí importa más: NADA SUELTO SOBRE EL FONDO. El fondo
-// lo elige la empresa y puede ser oscuro; todo el texto va dentro de cajas
-// blancas. Lo único suelto es el selector de idioma, y lleva su propio blanco.
-//
-// Este marco NO sigue el modo oscuro: lo ve quien denuncia y lleva la
-// identidad de su empresa (ver «El formulario público» en CLAUDE.md).
-// ═══════════════════════════════════════════════════════════════════════════
+// EL MARCO DEL CANAL PÚBLICO · rediseño aprobado por Juls el 24-nov-2026 Las
+// piezas del panel de Cliente (`Pane`:
 import { useEffect, useRef, type ReactNode } from 'react';
 import { Loader2, Lock, Megaphone, RotateCw } from 'lucide-react';
 import { takeContentFocus } from '../shared/pendingFocus';
@@ -59,10 +46,7 @@ export function ChannelPage({ primary, secondary, lang, title, width = 'max-w-2x
   }, []);
 
   // «Atrás» desde otro sitio puede devolver esta página tal como se dejó (la
-  // caché de ida y vuelta del navegador): con la confirmación y su código, o
-  // el estado de un caso, a la vista del siguiente que use esa computadora. Se
-  // recarga y sale vacía. Quien envió ya tuvo su código delante, con el aviso
-  // de guardarlo.
+  // caché de ida y vuelta del navegador):
   useEffect(() => {
     const onShow = (e: PageTransitionEvent) => { if (e.persisted) window.location.reload(); };
     window.addEventListener('pageshow', onShow);
@@ -81,8 +65,7 @@ export function ChannelPage({ primary, secondary, lang, title, width = 'max-w-2x
 
 /**
  * ES | EN. Va en el flujo, alineado con las cajas, no en una esquina de la
- * ventana (ahí flotaba sobre el vacío). Con fondo blanco propio, porque es lo
- * único que va sobre el color de la empresa.
+ * ventana (ahí flotaba sobre el vacío).
  */
 export function LangToggle({ lang, onChange, disabled = false }: { lang: Lang; onChange: (l: Lang) => void; disabled?: boolean }) {
   const s = CHROME[lang];
@@ -103,11 +86,7 @@ export function LangToggle({ lang, onChange, disabled = false }: { lang: Lang; o
   );
 }
 
-/**
- * La empresa: logo (o un megáfono en su color), título y nombre. La línea de
- * arriba en su color es el `inset` que el panel usa para marcar lo activo.
- * `children` va debajo, separado por una línea (el acceso a la consulta).
- */
+/** La empresa: logo (o un megáfono en su color), título y nombre. */
 export function ChannelHeader({ title, company, logoUrl, welcome, children }: {
   title: string; company: string; logoUrl: string | null; welcome?: string | null; children?: ReactNode;
 }) {
@@ -140,7 +119,7 @@ export function ChannelHeader({ title, company, logoUrl, welcome, children }: {
 
 /**
  * La caja del panel (`Pane` en Cliente). Con `step`, lleva el número del paso
- * en el color de la empresa: el formulario SÍ es una secuencia.
+ * en el color de la empresa:
  */
 export function Pane({ step, title, titleId, children, className = '' }: {
   step?: number; title: ReactNode; titleId?: string; children: ReactNode; className?: string;
@@ -160,10 +139,7 @@ export function Pane({ step, title, titleId, children, className = '' }: {
   );
 }
 
-/**
- * El pie. Los legales abren en otra pestaña: en la misma, quien los consultaba
- * a mitad de una denuncia perdía todo lo que llevaba escrito.
- */
+/** El pie. Los legales abren en otra pestaña: */
 export function ChannelFooter({ company, lang }: { company: string; lang: Lang }) {
   const s = CHROME[lang];
   // 24 px de alto como mínimo (WCAG 2.5.8): en el celular quedaban en 20.
@@ -198,11 +174,7 @@ export function ChannelLoading({ lang = 'es' }: { lang?: Lang }) {
   );
 }
 
-/**
- * El enlace no lleva a ningún canal. Sin empresa, va con nuestros colores.
- * Sin icono encima del título: era el molde de tarjeta genérico que marca
- * Impeccable, y no decía nada que el título no dijera.
- */
+/** El enlace no lleva a ningún canal. Sin empresa, va con nuestros colores. */
 export function ChannelNotFound({ lang, onLang }: { lang: Lang; onLang: (l: Lang) => void }) {
   const s = CHROME[lang];
   return (
@@ -220,10 +192,7 @@ export function ChannelNotFound({ lang, onLang }: { lang: Lang; onLang: (l: Lang
   );
 }
 
-/**
- * El canal no se pudo cargar (sin red, un fallo del servidor): NO es que no
- * exista. Se ofrece reintentar, que es lo único útil que se puede hacer.
- */
+/** El canal no se pudo cargar (sin red, un fallo del servidor): */
 export function ChannelUnavailable({ lang, onLang, onRetry }: { lang: Lang; onLang: (l: Lang) => void; onRetry: () => void }) {
   const s = CHROME[lang];
   return (

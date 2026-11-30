@@ -1,29 +1,6 @@
 // src/components/landing/HowItWorks.tsx
-// ═══════════════════════════════════════════════════════════════════════════
-// «CÓMO FUNCIONA» · cinco escenas que avanza el scroll
-//
-// La sección mide 560vh y su contenido se queda fijo (sticky): al bajar, el
-// avance elige la escena. Así cada paso se ve completo, sin depender de que
-// la persona haga clic.
-//
-// Cada escena enseña lo que pasa DE VERDAD en ese paso:
-//   1. el formulario público real (esquinas rectas, el color del cliente,
-//      secciones numeradas) con el anónimo marcándose,
-//   2. la confirmación real, con folio y código de seguimiento,
-//   3. la lista de Registros del panel,
-//   4. el detalle del caso pasando a revisión legal,
-//   5. el caso completado y su expediente en PDF.
-//
-// Las animaciones internas van por «tiempos» (useBeats): al activarse una
-// escena, cada tiempo cambia el estado. Los colores de las pastillas salen
-// de `theme/semantics.ts` en cada tiempo, en vez de vivir en el CSS.
-//
-// El verde del formulario NO es de TALMA: es el color que eligió un colegio
-// de ejemplo. En el formulario real ese color lo pone cada cliente.
-//
-// Las piezas del teléfono y del panel viven en `mock.tsx`, porque las páginas
-// de Producto, Escuelas y Empresas enseñan las mismas pantallas.
-// ═══════════════════════════════════════════════════════════════════════════
+// «CÓMO FUNCIONA» · cinco escenas que avanza el scroll La sección mide 560vh
+// y su contenido se queda fijo (sticky):
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { PRIORITY, RECORD_TYPE, STATUS } from '../../theme/semantics';
 import { CaseSystemPane, CaseThread, ConfirmationBody, DetailShell, FormLang, ListRow, Note, Phone, ReportFormBody, SAMPLE_CODE, SidePane, ease } from './mock';
@@ -39,10 +16,7 @@ const STEPS: [string, string][] = [
   ['Se resuelve', 'Se cierra y el expediente sale en PDF.'],
 ];
 
-/**
- * Cuántos «tiempos» de la escena han pasado desde que se activó.
- * Con «reducir movimiento» salta directo al estado final.
- */
+/** Cuántos «tiempos» de la escena han pasado desde que se activó. */
 function useBeats(active: boolean, beats: number[]): number {
   const [n, setN] = useState(0);
   const key = beats.join(',');
@@ -262,10 +236,7 @@ export default function HowItWorks() {
         bars.current.forEach((b, i) => b?.style.setProperty('--f', String(Math.max(0, Math.min(1, p * 5 - i)))));
       },
     });
-    // ScrollTrigger mide dónde empieza la sección una vez. Si lo de arriba
-    // cambia de alto después (el hero del celular se encoge al medirse, llegan
-    // los precios), la medida queda vieja: los pasos cambiaban tarde y la
-    // última barra no se llenaba. Se vuelve a medir cuando cambia el alto.
+    // ScrollTrigger mide dónde empieza la sección una vez.
     let frame = 0;
     const ro = new ResizeObserver(() => {
       cancelAnimationFrame(frame);

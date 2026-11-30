@@ -16,8 +16,7 @@ const INDUSTRIES = [
 
 /**
  * Por debajo de sm la franja de giros se desliza de lado, y entonces tiene que
- * poder moverse también con teclado (axe: scrollable-region-focusable). En
- * pantalla ancha no se desliza, y ahí un tabulador de más solo estorbaría.
+ * poder moverse también con teclado (axe:
  */
 const NARROW = '(max-width: 639.98px)';
 function useNarrow() {

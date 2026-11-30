@@ -1,21 +1,6 @@
 // src/components/landing/mock.tsx
-// ═══════════════════════════════════════════════════════════════════════════
 // LAS PIEZAS DEL PANEL Y DEL FORMULARIO, PARA ENSEÑARLAS FUERA DEL PRODUCTO
-//
-// Nacieron dentro de «Cómo funciona». Las páginas nuevas (Producto, Escuelas,
-// Empresas) enseñan las mismas pantallas, así que viven aquí y las dos partes
-// las importan. Si se copiaran, la primera vez que cambie el panel real una
-// de las dos copias se quedaría atrás.
-//
-// Copian el panel real de Cliente: Inter, esquinas rectas, neutral-100 de
-// fondo. Los colores de las pastillas salen de `theme/semantics.ts`.
-//
-// El verde del formulario NO es de TALMA: es el color que eligió un colegio
-// de ejemplo. En el formulario real ese color lo pone cada cliente. Desde el
-// 24-nov-2026 el teléfono calcula sus colores con `channelVars()`, la MISMA
-// función que el formulario real: el texto sobre el verde, el tinte de lo
-// elegido y el color de las líneas salen igual en los dos sitios.
-// ═══════════════════════════════════════════════════════════════════════════
+// Nacieron dentro de «Cómo funciona».
 import { useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { CheckCircle2, Copy, EyeOff, FileText, KeyRound, Lightbulb, Megaphone, MessageSquare, Paperclip, Shield } from 'lucide-react';
 import { channelVars } from '../channel/theme';
@@ -35,9 +20,7 @@ export const ease = 'transition-all duration-500 ease-[cubic-bezier(.2,.8,.2,1)]
 
 /**
  * La maqueta se diseña a un ancho fijo y se ESCALA para caber, igual que el
- * panel del hero. Así se ve idéntica en todas las pantallas en lugar de
- * reacomodarse a su manera en cada una. Por debajo de `compactBelow` cambia
- * a su versión compacta, que se diseña a `compactWidth`.
+ * panel del hero.
  */
 export function Fit({ width, compactWidth, compactBelow = 0, center = false, children }: {
   width: number;
@@ -172,12 +155,7 @@ const SCHOOL_FORM: FormSample = {
   file: 'recreo.jpg', size: '2.1 MB',
 };
 
-/**
- * El formulario público de ejemplo, copiado de PublicComplaintForm. Si cambia
- * un texto allá, cambia aquí (el 24-nov-2026 los dos pasaron a «usted»).
- * `t` es el tiempo de la escena: 1 eligió el tipo, 2 marcó «anónimo», 3 los
- * campos de identidad salieron, 4 el aviso de anónimo, 6 el botón se pulsa.
- */
+/** El formulario público de ejemplo, copiado de PublicComplaintForm. */
 export function ReportFormBody({ t, sample = SCHOOL_FORM }: { t: number; sample?: FormSample }) {
   const types = [
     { key: 'complaint' as const, icon: FileText, ...RECORD_TYPE.complaint, desc: 'Reporte un incidente, irregularidad o conducta indebida.' },
@@ -251,10 +229,7 @@ export function ReportFormBody({ t, sample = SCHOOL_FORM }: { t: number; sample?
   );
 }
 
-/**
- * La confirmación de ejemplo, copiada de la del formulario real. `t`: 1 sale
- * el folio, 2 el código.
- */
+/** La confirmación de ejemplo, copiada de la del formulario real. */
 export function ConfirmationBody({ t }: { t: number }) {
   const show = (n: number) => `${ease} ${t >= n ? 'translate-y-0 opacity-100' : 'translate-y-2 opacity-0'}`;
   return (
@@ -323,10 +298,7 @@ export type SampleRecord = {
   fresh?: boolean;
 };
 
-/**
- * La lista de Registros, quieta, con casos de ejemplo. `inset` deja hueco a la
- * izquierda para que el teléfono se le monte encima sin tapar el contenido.
- */
+/** La lista de Registros, quieta, con casos de ejemplo. */
 export function RecordsCard({ count, tabs, rows, compact = false, inset = false }: {
   count: string;
   tabs: string[];
@@ -396,10 +368,7 @@ export function SidePane({ title, rows }: { title: string; rows: [string, ReactN
   );
 }
 
-/**
- * El comentario del equipo y la respuesta legal. `t` es el tiempo de la
- * escena: 1 aparece el comentario, 4 la respuesta legal.
- */
+/** El comentario del equipo y la respuesta legal. */
 export function CaseThread({ t }: { t: number }) {
   return (
     <div className="border border-neutral-200 bg-white">

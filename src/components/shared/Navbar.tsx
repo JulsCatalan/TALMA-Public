@@ -1,16 +1,6 @@
 // src/components/shared/Navbar.tsx
 // La comparten todas las páginas. Es fija (no sticky) porque las páginas
-// legales ya reservan su alto arriba; si cambia el alto (h-16), revisar el
-// padding superior de esas páginas.
-//
-// Desde el 22-nov-2026 cada enlace lleva a su PROPIA página (aprobado por
-// Juls en la ronda 3 de la maqueta): Producto · Soluciones (Escuelas,
-// Empresas) · Precios · Nosotros. Antes eran anclas dentro de la landing.
-//
-// «Soluciones» abre un menú: con el ratón al pasar por encima, y con un clic
-// o con el teclado también, porque en una tableta no hay «pasar por encima».
-// Desde el 22-nov-2026 el menú es solo texto (Juls no quiso los iconos 3D ahí)
-// y tiene cuatro giros: los lugares donde mucha gente tiene algo que decir.
+// legales ya reservan su alto arriba; si cambia el alto (h-16).
 import { useEffect, useRef, useState } from 'react';
 import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
 import { Menu, X } from 'lucide-react';

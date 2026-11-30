@@ -1,10 +1,6 @@
 // src/components/landing/Faq.tsx
 // Preguntas frecuentes. Cada respuesta abre y cierra animando su altura
-// (grid-rows 0fr→1fr), con botón + región en lugar de <details>: <details>
-// abre de golpe y no deja animar el cierre.
-//
-// `FaqList` se exporta: la página de precios tiene sus propias preguntas
-// sobre el pago, con el mismo trazo.
+// (grid-rows 0fr→1fr), con botón + región en lugar de <details>:
 import { useId, useState } from 'react';
 import { monthsText, yearlyFreeMonths, type Catalog } from '../../api/packages.api';
 import RevealText from './RevealText';

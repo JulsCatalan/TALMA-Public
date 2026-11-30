@@ -1,15 +1,6 @@
 // src/pages/CompaniesPage.tsx
-// ═══════════════════════════════════════════════════════════════════════════
-// SOLUCIONES · EMPRESAS · ronda 3 de la maqueta, aprobada por Juls el 22-nov-2026
-//
-// La compra de una empresa es reactiva: se compra para cumplir la NOM-035.
-// Por eso la norma va primero, con la MISMA afirmación verificada de la
-// landing (numeral 8.1 b), los tres tamaños). La cifra de la multa no sale
-// aquí: sigue sin fuente primaria (ver ComplianceCost.tsx).
-//
-// ⚠️ La tabla de normas sale de `LAWS` en landing/laws.ts, que sigue
-// PENDIENTE de la revisión del abogado. Es requisito para desplegar.
-// ═══════════════════════════════════════════════════════════════════════════
+// SOLUCIONES · EMPRESAS · ronda 3 de la maqueta, aprobada por Juls el
+// 22-nov-2026 La compra de una empresa es reactiva:
 import { Cell, Cells, PageHero, PageShell, Section, SectionHead } from '../components/landing/blocks';
 import { WhoGrid, type Org } from '../components/landing/Audience';
 import { LawTable } from '../components/landing/Compliance';

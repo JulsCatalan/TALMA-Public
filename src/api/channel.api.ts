@@ -7,9 +7,7 @@ export const SLUG_PATTERN = /^[a-z0-9-]+$/;
 
 /**
  * Lo que puede pasar al cargar un canal. `unavailable` es TODO lo que no sea
- * «no existe»: sin red, un 5xx, el limitador. Antes cualquier fallo decía «el
- * canal que busca no existe o ha sido eliminado», y quien dudaba si denunciar
- * se iba creyendo que el enlace estaba mal.
+ * «no existe»:
  */
 export type PublicConfigLookup =
   | { kind: "found"; data: PublicChannelConfig }
@@ -17,11 +15,7 @@ export type PublicConfigLookup =
   | { kind: "unavailable" };
 
 export const channelApi = {
-  /**
-   * Configuración pública del canal (sin sesión).
-   * GET /api/channel/config/:slug
-   * 400 (slug inválido), 403 (empresa inactiva) y 404 son «no existe».
-   */
+  /** Configuración pública del canal (sin sesión). */
   getPublicConfig: async (slug: string): Promise<PublicConfigLookup> => {
     // Un slug que el backend rechazaría no sale del navegador. Además así nada
     // raro (`..%2F`) acaba formando otra ruta de la API.

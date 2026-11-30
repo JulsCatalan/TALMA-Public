@@ -1,19 +1,6 @@
 // src/pages/HospitalityPage.tsx
-// ═══════════════════════════════════════════════════════════════════════════
-// SOLUCIONES · HOTELES Y RESTAURANTES · 22-nov-2026
-//
-// El cuarto giro de Soluciones. Aquí quien más reporta es alguien de paso, el
-// huésped o el comensal, así que el hero enseña el TELÉFONO, no el panel: un
-// QR en la habitación y una queja que llega con nombre (no anónima, porque al
-// huésped hay que contestarle). Los casos van en filas, no en tarjetas.
-//
-// El formulario sí está en español e inglés (PublicComplaintForm), por eso se
-// menciona: para un turista importa. No se promete nada por sucursal: no
-// está comprobado que el panel las separe.
-//
-// Lo legal es SOLO lo de `laws.ts` para todo centro de trabajo, PENDIENTE de la
-// revisión del abogado. El hotel, los casos y los folios son inventados.
-// ═══════════════════════════════════════════════════════════════════════════
+// SOLUCIONES · HOTELES Y RESTAURANTES · 22-nov-2026 El cuarto giro de
+// Soluciones.
 import { CaseList, PageHero, PageShell, Section, SectionHead, type CaseItem } from '../components/landing/blocks';
 import { WhoGrid, type Org } from '../components/landing/Audience';
 import { LawTable } from '../components/landing/Compliance';

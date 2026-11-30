@@ -1,10 +1,6 @@
 // src/components/landing/Features.tsx
 // Funciones. Tres llevan más peso porque son lo que más pregunta quien
-// compra: los tipos de reporte, los estados y prioridades, y los roles.
-//
-// La tabla de roles copia los permisos REALES de Cliente
-// (`src/middleware/auth.middleware.js`): owner, admin y standard. Si allá
-// cambia un permiso, cambia aquí.
+// compra:
 import { Fragment, type ReactNode } from 'react';
 import { PRIORITY, RECORD_TYPE, STATUS } from '../../theme/semantics';
 import type { Catalog, Package } from '../../api/packages.api';

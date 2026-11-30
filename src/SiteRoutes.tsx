@@ -1,16 +1,6 @@
 // src/SiteRoutes.tsx
-// ═══════════════════════════════════════════════════════════════════════════
-// TODAS LAS PÁGINAS DEL SITIO, EN UN SOLO ARCHIVO DE JS · 24-nov-2026
-//
-// App.tsx carga esto aparte del formulario de denuncias, para que quien abre
-// /canal/:slug —el denunciante, a veces desde el celular y con mala señal— no
-// descargue la landing, GSAP ni las maquetas, que son la mitad del peso.
-//
-// Van JUNTAS a propósito, no una por página: una vez cargado el sitio, pasar
-// de Producto a Precios no pide nada a la red ni deja la página en blanco.
-//
-// Las rutas son relativas porque esto cuelga de la ruta comodín de App.tsx.
-// ═══════════════════════════════════════════════════════════════════════════
+// TODAS LAS PÁGINAS DEL SITIO, EN UN SOLO ARCHIVO DE JS · 24-nov-2026 App.tsx
+// carga esto aparte del formulario de denuncias.
 import { Route, Routes } from 'react-router-dom';
 import AboutPage from './pages/AboutPage';
 import { SHOW_ABOUT } from './components/shared/links';

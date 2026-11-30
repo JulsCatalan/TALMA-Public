@@ -1,27 +1,7 @@
 // src/components/channel/theme.ts
-// ═══════════════════════════════════════════════════════════════════════════
-// LOS COLORES DE LA EMPRESA, HECHOS LEGIBLES · 24-nov-2026
-//
-// El formulario público y la consulta llevan los dos colores que elige cada
-// empresa en su panel: el principal (botones, números de paso, lo elegido) y
-// el secundario (el fondo). No los elegimos nosotros, así que no se puede
-// suponer nada de ellos: hay empresas con un amarillo de marca y fondos oscuros.
-//
-// Antes se pintaba texto blanco sobre el principal siempre. Con un amarillo,
-// el botón de enviar quedaba ilegible. Aquí se calculan, una vez por color:
-//
-//   --p       el color tal cual, para RELLENOS (botón, número de paso).
-//   --on-p    el texto sobre ese relleno: blanco o negro, el que más
-//             contraste dé.
-//   --p-ui    el color para LÍNEAS sobre blanco (borde de lo elegido, anillo
-//             de foco, interruptor, barra de progreso). WCAG pide 3:1 a un
-//             componente; si el color no llega, se oscurece hasta llegar.
-//   --p-tint  un 6 % del color sobre blanco, para el fondo de lo elegido.
-//   --p-tint2 un 12 %, para el cuadro del icono de la confirmación.
-//
-// Lo que va SUELTO sobre el fondo de la empresa es solo el selector de idioma,
-// y lleva su propio fondo blanco: así se lee sobre un fondo claro o uno oscuro.
-// ═══════════════════════════════════════════════════════════════════════════
+// LOS COLORES DE LA EMPRESA, HECHOS LEGIBLES · 24-nov-2026 El formulario
+// público y la consulta llevan los dos colores que elige cada empresa en su
+// panel:
 import type { CSSProperties } from 'react';
 
 const HEX = /^#?([0-9a-f]{3}|[0-9a-f]{6})$/i;

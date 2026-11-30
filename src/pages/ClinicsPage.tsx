@@ -1,18 +1,6 @@
 // src/pages/ClinicsPage.tsx
-// ═══════════════════════════════════════════════════════════════════════════
-// SOLUCIONES · CLÍNICAS Y HOSPITALES · 22-nov-2026
-//
-// Juls pidió cuatro giros en Soluciones: escuelas, empresas, clínicas y
-// hospitales, y hoteles y restaurantes. Esta página usa las mismas piezas que
-// Escuelas y Empresas, pero armadas distinto (Juls: «variedad en 2, debería
-// ser 4»): el hero va centrado con la lista ancha debajo, quién reporta va en
-// fila sin tarjetas y los casos van en una banda navy.
-//
-// Lo legal es SOLO lo que ya está en `laws.ts` para todo centro de trabajo
-// (la NOM-035 y compañía). No se cita ninguna norma de salud: ninguna está
-// verificada, y la tabla entera sigue PENDIENTE de la revisión del abogado.
-// Los casos y los folios son de una clínica inventada.
-// ═══════════════════════════════════════════════════════════════════════════
+// SOLUCIONES · CLÍNICAS Y HOSPITALES · 22-nov-2026 Juls pidió cuatro giros en
+// Soluciones:
 import { CaseList, PageHero, PageShell, PeopleRow, Section, SectionHead, StickySplit, type CaseItem } from '../components/landing/blocks';
 import type { Org } from '../components/landing/Audience';
 import { LawTable } from '../components/landing/Compliance';

@@ -4,8 +4,7 @@
 
 /**
  * La tercera columna dice a quién aplica. Las páginas de Escuelas y Empresas
- * enseñan cada una SU parte de esta misma lista (por `who`), así que la
- * revisión del abogado se hace en un solo sitio.
+ * enseñan cada una SU parte de esta misma lista (por `who`).
  */
 export const LAWS: [string, string, string][] = [
   ['Ley General de Educación (convivencia escolar, art. 74)', 'Un canal para que alumnos y familias reporten, y el registro de cada caso', 'Escuelas'],

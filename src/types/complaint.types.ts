@@ -1,8 +1,8 @@
 export type RecordType = 'complaint' | 'grievance' | 'suggestion';
 
 /**
- * Submit public complaint (request)
- * record_type discrimina qué campos son requeridos
+ * Submit public complaint (request) record_type discrimina qué campos son
+ * requeridos
  */
 interface BaseSubmitData {
   record_type: RecordType;
@@ -48,12 +48,7 @@ export interface SubmitComplaintResponse {
   files_failed?: number;
   files_failed_names?: string[];
 }
-/**
- * Consulta por código de seguimiento (POST /complaints/public/:slug/track).
- * El estado es el PÚBLICO, no el del panel: tres pasos, y «esperando respuesta
- * legal» se ve como `in_review` (quien denuncia no tiene por qué saber que su
- * caso pasó a revisión legal). Nunca trae el contenido ni datos de quien envió.
- */
+/** Consulta por código de seguimiento (POST /complaints/public/:slug/track). */
 export type PublicTrackingStatus = 'received' | 'in_review' | 'closed';
 
 export interface PublicTracking {

@@ -1,10 +1,5 @@
 // src/components/landing/Advisory.tsx
 // «Usted decide quién investiga» y los casos de uso.
-//
-// La asesoría legal es un COMPLEMENTO que se suma a cualquier plan, no un
-// atributo de plan (catálogo del 18-nov-2026). Incluye una respuesta escrita
-// al mes y NO incluye representación; no prometer más que eso aquí.
-// Sin tamaño de equipo ni tiempos de respuesta: decisión de Juls.
 import RevealText from './RevealText';
 import { Icon3D, Wrap } from './ui';
 

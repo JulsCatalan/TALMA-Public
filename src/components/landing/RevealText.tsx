@@ -1,10 +1,5 @@
 // src/components/landing/RevealText.tsx
 // Títulos que aparecen línea por línea, como en la maqueta aprobada.
-//
-// Se parte en LÍNEAS, no en palabras: así el corte respeta cómo se ve el
-// título en cada ancho, y `autoSplit` lo rehace si cambia el ancho o la
-// fuente termina de cargar. Sin JS, o con «reducir movimiento», el título se
-// queda quieto y visible: el texto nunca depende de la animación.
 import { useRef, type ElementType, type ReactNode } from 'react';
 import { gsap, SplitText, useGSAP, prefersReducedMotion } from './motion';
 

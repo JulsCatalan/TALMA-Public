@@ -1,18 +1,6 @@
 // src/pages/SchoolsPage.tsx
-// ═══════════════════════════════════════════════════════════════════════════
-// SOLUCIONES · ESCUELAS · ronda 3 de la maqueta, aprobada por Juls el 22-nov-2026
-//
-// Las escuelas son el público principal (Juls, 12-nov-2026). La página habla
-// de las cuatro personas que reportan en una escuela y de tres casos de
-// todos los días. Los casos y los folios son de un colegio inventado.
-//
-// 22-nov-2026, para que no se vea igual que Empresas: los casos van en filas
-// (`CaseList`) y la tabla de leyes con su título fijo al lado (`StickySplit`).
-//
-// ⚠️ La tabla de leyes sale de `LAWS` en landing/laws.ts, que sigue PENDIENTE
-// de la revisión del abogado. Es requisito para desplegar, igual que en la
-// landing; el aviso de «pendiente» no puede salir en la página pública.
-// ═══════════════════════════════════════════════════════════════════════════
+// SOLUCIONES · ESCUELAS · ronda 3 de la maqueta, aprobada por Juls el
+// 22-nov-2026 Las escuelas son el público principal (Juls, 12-nov-2026).
 import { CaseList, PageHero, PageShell, Section, SectionHead, StickySplit } from '../components/landing/blocks';
 import { WhoGrid, type Org } from '../components/landing/Audience';
 import { LawTable } from '../components/landing/Compliance';

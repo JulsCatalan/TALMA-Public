@@ -1,21 +1,5 @@
 // src/components/landing/Contact.tsx
-// ═══════════════════════════════════════════════════════════════════════════
-// CIERRE + CONTACTO
-//
-// Un solo formulario con dos motivos, demo o pregunta. Al cambiar de motivo,
-// los campos que solo sirven para la demo se pliegan animando su altura, y
-// salen del árbol de foco con `inert` (si no, el tabulador entraría en
-// campos invisibles). Los valores plegados NO se envían en una pregunta.
-//
-// Envía a `POST /contact-requests` de la API de Cliente (ver contact.api.ts).
-// Si falla, el formulario lo dice y ofrece el correo de contacto. Nunca enseña
-// «recibido» si no lo fue: es el único acuse que recibe esa persona, porque el
-// servidor no le manda correo.
-//
-// Cualquier «Agendar una demo» de la página dispara OPEN_DEMO_EVENT: esta
-// sección lo escucha, se pone en modo demo, baja hasta aquí y enfoca el
-// primer campo.
-// ═══════════════════════════════════════════════════════════════════════════
+// CIERRE + CONTACTO Un solo formulario con dos motivos, demo o pregunta.
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { CONTACT_LIMITS, ContactError, contactApi, type ContactIntent } from '../../api/contact.api';
@@ -78,11 +62,7 @@ function Select({ id, options, value, onChange }: { id: string; options: { value
   );
 }
 
-/**
- * `hasFree`: solo se promete el plan gratis cuando el catálogo lo trae.
- * `plansHref`: en la landing los planes están en la misma página (#precios);
- * en las demás páginas el enlace lleva a /precios.
- */
+/** `hasFree`: solo se promete el plan gratis cuando el catálogo lo trae. */
 export default function Contact({ hasFree, plansHref = '#precios' }: { hasFree: boolean; plansHref?: string }) {
   const section = useRef<HTMLElement>(null);
   const firstField = useRef<HTMLInputElement>(null);

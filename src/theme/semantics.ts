@@ -1,21 +1,6 @@
 // src/theme/semantics.ts
-// ═══════════════════════════════════════════════════════════════════════════
-// COLOR SEMÁNTICO DE LA LANDING — ESPEJO DEL PANEL
-//
-// La landing enseña el panel (la maqueta del hero, el «cómo funciona», las
-// pastillas de funciones), así que tiene que pintar los tipos, estados y
-// prioridades EXACTAMENTE como el panel. La fuente es
-// `TALMA-Cliente/client/src/theme/semantics.ts`; esto es una copia recortada
-// de los tres conceptos que se usan aquí.
-//
-// Son dos repos sin paquete compartido, así que la copia es inevitable. Para
-// que no diverja: si cambias un color allá, cámbialo aquí en el mismo día.
-// Los valores de allá están validados con `scripts/validate_palette.js`
-// (ΔE ≥ 15 normal, ≥ 8 daltonismo); no se ajustan a ojo en ninguno de los dos.
-//
-// Recordatorio de la validación que más fácil se rompe: amber-500 y
-// orange-500 no pueden convivir. Por eso «Esp. Legal» es orange-600 y no 500.
-// ═══════════════════════════════════════════════════════════════════════════
+// COLOR SEMÁNTICO DE LA LANDING — ESPEJO DEL PANEL La landing enseña el panel
+// (la maqueta del hero, el «cómo funciona», las pastillas de funciones).
 
 export type Tone = {
   /** Etiqueta singular, para pastillas */

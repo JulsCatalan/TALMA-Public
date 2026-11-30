@@ -1,20 +1,7 @@
 // src/components/landing/DashboardDemo.tsx
-// ═══════════════════════════════════════════════════════════════════════════
-// EL PANEL DEL HERO, TRABAJANDO SOLO
-//
-// Copia la Vista General del panel real de Cliente (Inter, esquinas rectas,
-// fondo neutral-100, riel de 264 px escalado), para que quien llega vea el
-// producto que va a usar y no una ilustración genérica.
-//
-// Se diseña a un ancho fijo (900 px, o 600 en compacto) y se ESCALA para
-// caber. Así la maqueta es idéntica en todas las pantallas en lugar de
-// reacomodarse a su manera en cada una.
-//
-// El ciclo: llega un aviso → entra el registro y suben los números → un
-// cursor le pone prioridad → lo pasa a «En Revisión». Se pausa cuando no está
-// en pantalla o la pestaña está oculta, y no corre con «reducir movimiento».
-// Los datos son de ejemplo y lo dice debajo.
-// ═══════════════════════════════════════════════════════════════════════════
+// EL PANEL DEL HERO, TRABAJANDO SOLO Copia la Vista General del panel real de
+// Cliente (Inter, esquinas rectas, fondo neutral-100, riel de 264 px
+// escalado).
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { Bell, Download, FileText, HandCoins, Headphones, LayoutDashboard, Megaphone, Search, Shield, Users } from 'lucide-react';
 import { PRIORITY, RECORD_TYPE, STATUS, type PriorityKey, type RecordTypeKey, type StatusKey } from '../../theme/semantics';

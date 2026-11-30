@@ -1,23 +1,6 @@
 // src/components/landing/Pricing.tsx
-// ═══════════════════════════════════════════════════════════════════════════
-// PRECIOS · todo sale de GET /subscription/packages
-//
-// No se escribe aquí ni un precio, ni un límite, ni el ahorro anual: lo que
-// incluye cada tarjeta se arma con los campos del plan, y el «2 meses
-// gratis» se calcula comparando el anual con doce mensualidades. Si el
-// catálogo cambia en la base, esta sección cambia sola.
-//
-// Si la API no contesta, la sección NO se queda muda y NO inventa cifras:
-// ofrece el correo de contacto. Un precio equivocado en la portada es peor
-// que ninguno.
-//
-// Antes de la migración del catálogo el endpoint manda los planes viejos,
-// sin los campos nuevos: las tarjetas enseñan solo lo que sí llega (precio y
-// usuarios). Ver `normalize()` en packages.api.ts.
-//
-// La misma sección es el arranque de la página /precios (`page`): ahí el
-// título es el h1 y el complemento va en su propia sección, más abajo.
-// ═══════════════════════════════════════════════════════════════════════════
+// PRECIOS · todo sale de GET /subscription/packages No se escribe aquí ni un
+// precio, ni un límite, ni el ahorro anual:
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { isFree, isQuoted, monthsText, planName, sortPlans, yearlyFreeMonths, type Catalog, type Package } from '../../api/packages.api';
@@ -139,10 +122,7 @@ function PlanCard({ p, period, featured, heading: H = 'h3' }: { p: Package; peri
   );
 }
 
-/**
- * Un complemento: se suma al plan, nunca se contrata solo. Navy para la
- * asesoría; `light` (blanco) para lo que no necesita llamar la atención.
- */
+/** Un complemento: se suma al plan, nunca se contrata solo. */
 export function AddonCard({ icon, title, price, unit = 'MXN al mes', note, light = false, action, children }: {
   icon: string;
   title: string;

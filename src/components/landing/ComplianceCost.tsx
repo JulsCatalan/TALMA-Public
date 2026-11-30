@@ -1,32 +1,5 @@
 // src/components/landing/ComplianceCost.tsx
-// ═══════════════════════════════════════════════════════════════════════════
-// LO QUE CUESTA NO TENERLO
-//
-// La compra de un canal de denuncias es reactiva: se compra para no
-// arriesgarse a una multa. Por eso esta sección va justo después del hero.
-//
-// Dos afirmaciones, con distinto grado de comprobación:
-//
-// 1. «La NOM-035 aplica a todo centro de trabajo.» VERIFICADA: el numeral
-//    8.1 b) exige el mecanismo confidencial en los tres tamaños. Es la misma
-//    que usa el panel (`TALMA-Cliente/client/src/lib/facts.ts`), con su
-//    fuente en el DOF. Se publica siempre.
-//
-// 2. «La multa mínima equivale a N años de plan Estándar.» SIN VERIFICAR.
-//    El rango (250 a 5,000 UMA) sale de blogs de consultoras que se
-//    contradicen, no de la STPS. La base que todos citan es el art. 994 de
-//    la Ley Federal del Trabajo. Regla del proyecto: fuente primaria,
-//    localizable y fechada, o no entra.
-//    → En desarrollo se enseña con su aviso de «pendiente», para poder verla.
-//    → En producción NO se enseña hasta que `FINE.sourceUrl` tenga el enlace.
-//
-// Se usa la multa MÍNIMA a propósito. «El plan es el 1% de la multa» solo
-// se sostiene contra la máxima; contra la mínima es cerca del 15%. Con el
-// extremo conservador la frase no se puede atacar.
-//
-// Los años se calculan con el precio anual que manda el endpoint, nunca con
-// uno escrito aquí: si el plan cambia de precio, la frase cambia sola.
-// ═══════════════════════════════════════════════════════════════════════════
+// LO QUE CUESTA NO TENERLO La compra de un canal de denuncias es reactiva:
 import type { Catalog } from '../../api/packages.api';
 import RevealText from './RevealText';
 import { Wrap } from './ui';
@@ -45,10 +18,7 @@ const mxn = (v: number) => '$' + v.toLocaleString('es-MX');
 
 const TIERS = ['Hasta 15 trabajadores', 'De 16 a 50 trabajadores', 'Más de 50 trabajadores'];
 
-/**
- * Los tres tamaños de centro de trabajo y la fuente. La página de Empresas
- * los enseña igual: es la misma afirmación, con la misma comprobación.
- */
+/** Los tres tamaños de centro de trabajo y la fuente. */
 export function Nom035Tiers({ className = '' }: { className?: string }) {
   return (
     <>

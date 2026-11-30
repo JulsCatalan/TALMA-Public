@@ -1,17 +1,6 @@
 // src/pages/AboutPage.tsx
-// ═══════════════════════════════════════════════════════════════════════════
-// NOSOTROS · ronda 3 de la maqueta, aprobada por Juls el 22-nov-2026
-//
-// ⚠️ TEXTO PROVISIONAL, A PROPÓSITO. Juls: «ahorita déjalo como lorem ipsum y
-// después la voy llenando». Lo que se aprobó es la ESTRUCTURA: la historia
-// como línea de tiempo (ahí el orden sí es información), quiénes están
-// detrás y lo que los mueve. No desplegar con este texto.
-//
-// En desarrollo sale un aviso de «provisional», como la cifra de la multa en
-// la landing; en producción no, porque no puede salir en la página pública.
-//
-// La página anterior (480 líneas) está en `.git/respaldo-22nov/AboutPage.tsx`.
-// ═══════════════════════════════════════════════════════════════════════════
+// NOSOTROS · ronda 3 de la maqueta, aprobada por Juls el 22-nov-2026 ⚠️ TEXTO
+// PROVISIONAL, A PROPÓSITO.
 import { Cell, Cells, H2, PageShell, Section, SectionHead } from '../components/landing/blocks';
 import RevealText from '../components/landing/RevealText';
 import { Icon3D, Wrap } from '../components/landing/ui';

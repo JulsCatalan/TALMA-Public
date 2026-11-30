@@ -1,15 +1,6 @@
 // src/pages/HomePage.tsx
-// ═══════════════════════════════════════════════════════════════════════════
-// LA LANDING · rediseño aprobado por Juls el 18-nov-2026 (ronda 7)
-//
-// Solo compone las secciones; cada una vive en `components/landing/`.
-// El catálogo se pide UNA vez (useCatalog) y se reparte: lo usan los precios, la
-// cifra de la multa (años de plan Estándar), las preguntas («el anual le
-// ahorra…») y el cierre («empiece con el plan gratis» solo si existe).
-//
-// La versión anterior de este fichero está en `stash@{0}` y en
-// `.git/respaldo-18nov/HomePage.antes-del-rediseno.tsx`.
-// ═══════════════════════════════════════════════════════════════════════════
+// LA LANDING · rediseño aprobado por Juls el 18-nov-2026 (ronda 7) Solo
+// compone las secciones; cada una vive en `components/landing/`.
 import Footer from '../components/shared/Footer';
 import Navbar from '../components/shared/Navbar';
 import Advisory from '../components/landing/Advisory';

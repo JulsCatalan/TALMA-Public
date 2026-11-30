@@ -1,20 +1,5 @@
 // src/pages/NotFoundPage.tsx
-// ═══════════════════════════════════════════════════════════════════════════
-// LA 404 · rehecha el 24-nov-2026
-//
-// Tenía el diseño de antes del rediseño: su propio navbar y su propio pie, la
-// familia gray en vez de neutral, y tuteaba («la página que buscas»). Ahora
-// lleva el navbar, el pie y la tipografía del sitio, y habla de usted.
-//
-// No termina en el formulario de contacto, como las demás (PageShell): quien
-// llega aquí buscaba otra cosa, no una demo. En su lugar, a dónde podía ir.
-// Y una línea para quien buscaba el buzón de su organización: puede ser alguien
-// que quiere denunciar con un enlace mal copiado, y ese enlace no lo tenemos
-// nosotros, se lo da su organización.
-//
-// `noindex` mientras se ve: el servidor contesta 200 a cualquier ruta (es una
-// SPA), y sin esto un buscador podría guardar la 404 como una página más.
-// ═══════════════════════════════════════════════════════════════════════════
+// LA 404 · rehecha el 24-nov-2026 Tenía el diseño de antes del rediseño:
 import { useEffect } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { HERO_H1 } from '../components/landing/blocks';

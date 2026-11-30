@@ -12,10 +12,7 @@ const sections = [
   { id: "cambios", label: "4. Cambios a la política" },
 ];
 
-/**
- * Una familia de cookies: número, nombre y una etiqueta corta. La etiqueta
- * «imprescindibles» va en navy; las demás en gris.
- */
+/** Una familia de cookies: número, nombre y una etiqueta corta. */
 function CookieCard({
   icon, number, title, badge, badgeVariant, children,
 }: {
