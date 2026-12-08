@@ -1,6 +1,5 @@
-// src/pages/PublicTrackingPage.tsx
-// CONSULTAR UN CASO POR SU CÓDIGO · /canal/:slug/seguimiento · 24-nov-2026
-// Juls:
+// Consultar un caso por su código de seguimiento (`/canal/:slug/seguimiento`).
+// El código nunca va en la URL, y solo se enseña el estado, nunca el contenido.
 import { useEffect, useId, useRef, useState, type FormEvent } from 'react';
 import { Link, useLocation, useParams } from 'react-router-dom';
 import { AlertCircle, Check, Loader2, Lock } from 'lucide-react';
@@ -134,7 +133,8 @@ function Result({ data, lang }: { data: PublicTracking; lang: Lang }) {
 }
 
 export default function PublicTrackingPage() {
-  const { slug } = useParams<{ slug: string }>();
+  // En minúsculas, como en el formulario: el backend solo acepta slugs así.
+  const slug = useParams<{ slug: string }>().slug?.toLowerCase() ?? '';
   const location = useLocation();
   // El idioma sí viaja en el estado del router: no dice nada de nadie. Desde
   // el enlace del formulario llega en la URL (`?lang=en`), porque ese abre
@@ -153,28 +153,47 @@ export default function PublicTrackingPage() {
   const [lookup, setLookup] = useState<PublicTrackingLookup | null>(null);
   const autoRan = useRef(false);
   const inputRef = useRef<HTMLInputElement>(null);
+  const pending = useRef<AbortController | null>(null);
   const ids = { input: useId(), error: useId(), title: useId() };
 
   // Ya está en el estado de esta pantalla: fuera de la memoria compartida.
   useEffect(clearCode, []);
 
   useEffect(() => {
-    if (!slug) return;
-    let alive = true;
-    channelApi.getPublicConfig(slug).then((r) => {
-      if (!alive) return;
+    const controller = new AbortController();
+    channelApi.getPublicConfig(slug, controller.signal).then((r) => {
+      if (controller.signal.aborted) return;
       if (r.kind === 'found') { setConfig(r.data); setLoadState('ready'); } else setLoadState(r.kind);
     });
-    return () => { alive = false; };
+    return () => controller.abort();
   }, [slug, attempt]);
+
+  // Al salir de la página, la consulta en curso se cancela.
+  useEffect(() => {
+    const current = pending;
+    return () => current.current?.abort();
+  }, []);
+
+  // Editar el código o consultar otro deja sin efecto la consulta anterior: su
+  // respuesta, si llegara después, pisaría la del código nuevo.
+  const cancelLookup = () => {
+    pending.current?.abort();
+    pending.current = null;
+    setChecking(false);
+  };
 
   const run = async (raw: string) => {
     const value = normalize(raw);
+    cancelLookup();
     if (!value) { setEmptyError(true); setLookup(null); inputRef.current?.focus(); return; }
     setEmptyError(false);
     setCode(value); // el campo enseña el código tal como se consultó
+    const controller = new AbortController();
+    pending.current = controller;
     setChecking(true);
-    const result = await complaintApi.trackPublic(slug!, value);
+    const result = await complaintApi.trackPublic(slug, value, controller.signal);
+    if (controller.signal.aborted) return;
+    pending.current = null;
     setChecking(false);
     setLookup(result);
     // El botón se desactiva mientras consulta y el foco se pierde: en un error,
@@ -198,7 +217,7 @@ export default function PublicTrackingPage() {
   if (loadState === 'not_found' || !config) return <ChannelNotFound lang={lang} onLang={setLang} />;
 
   const onSubmit = (e: FormEvent) => { e.preventDefault(); void run(code); };
-  const reset = () => { setLookup(null); setCode(''); inputRef.current?.focus(); };
+  const reset = () => { cancelLookup(); setLookup(null); setCode(''); inputRef.current?.focus(); };
   const error = emptyError ? t.emptyCode
     : lookup?.kind === 'not_found' ? t.notFound
     : lookup?.kind === 'rate_limited' ? t.rateLimited
@@ -207,7 +226,7 @@ export default function PublicTrackingPage() {
 
   return (
     <ChannelPage primary={config.primary_color} secondary={config.secondary_color} lang={lang}
-      title={`${t.pageTitle} | ${config.company_name}`} width="max-w-xl">
+      title={CHROME[lang].channelTitle(config.company_name)} width="max-w-xl">
       <LangToggle lang={lang} onChange={setLang} disabled={checking} />
       <ChannelHeader title={title} company={config.company_name} logoUrl={config.logo_url} />
 
@@ -219,7 +238,7 @@ export default function PublicTrackingPage() {
             <div className="flex flex-col gap-2.5 sm:flex-row">
               <input ref={inputRef} id={ids.input} name="tracking_code" value={code}
                 // Al editar, lo de antes ya no corresponde al código escrito.
-                onChange={(e) => { setCode(e.target.value); setEmptyError(false); setLookup(null); }}
+                onChange={(e) => { cancelLookup(); setCode(e.target.value); setEmptyError(false); setLookup(null); }}
                 placeholder={t.codePh} autoComplete="off" autoCapitalize="characters" spellCheck={false}
                 aria-invalid={emptyError || lookup?.kind === 'not_found'} aria-describedby={error ? ids.error : undefined}
                 className={`min-h-12 w-full min-w-0 flex-1 border bg-white px-3.5 font-mono text-base text-neutral-900 uppercase outline-none transition-colors placeholder:font-sans placeholder:normal-case placeholder:text-neutral-500 focus:ring-1 ${
@@ -255,7 +274,7 @@ export default function PublicTrackingPage() {
         {lookup?.kind === 'found' && (
           <button type="button" onClick={reset} className={`inline-flex min-h-11 cursor-pointer items-center underline decoration-(--p-ui) decoration-2 underline-offset-4 ${FOCUS_RING}`}>{t.another}</button>
         )}
-        <Link to={`/canal/${encodeURIComponent(slug!)}`} state={{ lang }} className={`inline-flex min-h-11 items-center underline decoration-(--p-ui) decoration-2 underline-offset-4 ${FOCUS_RING}`}>{t.newReport}</Link>
+        <Link to={`/canal/${encodeURIComponent(slug)}`} state={{ lang }} className={`inline-flex min-h-11 items-center underline decoration-(--p-ui) decoration-2 underline-offset-4 ${FOCUS_RING}`}>{t.newReport}</Link>
       </section>
 
       <ChannelFooter company={config.company_name} lang={lang} />

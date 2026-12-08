@@ -1,6 +1,5 @@
-// src/SiteRoutes.tsx
-// TODAS LAS PÁGINAS DEL SITIO, EN UN SOLO ARCHIVO DE JS · 24-nov-2026 App.tsx
-// carga esto aparte del formulario de denuncias.
+// Todas las páginas del sitio, en un solo archivo de JS que App.tsx carga aparte
+// del formulario de denuncias: quien denuncia no baja la landing ni GSAP.
 import { Route, Routes } from 'react-router-dom';
 import AboutPage from './pages/AboutPage';
 import { SHOW_ABOUT } from './components/shared/links';

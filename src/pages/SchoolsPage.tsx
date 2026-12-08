@@ -1,6 +1,4 @@
-// src/pages/SchoolsPage.tsx
-// SOLUCIONES · ESCUELAS · ronda 3 de la maqueta, aprobada por Juls el
-// 22-nov-2026 Las escuelas son el público principal (Juls, 12-nov-2026).
+// Soluciones: escuelas, el público principal.
 import { CaseList, PageHero, PageShell, Section, SectionHead, StickySplit } from '../components/landing/blocks';
 import { WhoGrid, type Org } from '../components/landing/Audience';
 import { LawTable } from '../components/landing/Compliance';
@@ -24,7 +22,8 @@ const PEOPLE: Org[] = [
 
 export default function SchoolsPage() {
   return (
-    <PageShell title="Escuelas">
+    <PageShell title="Escuelas"
+      description="Alumnos, familias, docentes y personal reportan desde el mismo enlace o el QR de la entrada.">
       <PageHero title="Que lo que pasa en el recreo llegue a dirección."
         lead="Alumnos, familias, docentes y personal reportan desde el mismo enlace o el QR de la entrada. Dirección ve cada caso con fecha, responsable y respuesta."
         visual={

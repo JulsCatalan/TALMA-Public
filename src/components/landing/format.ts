@@ -1,4 +1,3 @@
-// src/components/landing/format.ts
 // Cómo se escriben las cifras del catálogo. Vive aparte de Pricing.tsx porque
 // lo usan dos componentes (la rejilla y la página de precios).
 import { planName, sortPlans, yearlyFreeMonths, type Catalog, type Package } from '../../api/packages.api';
@@ -10,7 +9,7 @@ export const num = (v: number) => v.toLocaleString('es-MX');
 export const retentionText = (r: number | null): string =>
   r === null ? 'A la medida' : r === 1 ? '1 mes' : r === 12 ? '1 año' : r % 12 === 0 ? `${r / 12} años` : `${r} meses`;
 
-/** El primer plan, en el orden de la rejilla, que tiene la función: */
+/** El primer plan, en el orden de la rejilla, que tiene la función («desde el plan X»); vacío si la tiene el primero o ninguno. */
 export function since(catalog: Catalog | null, key: keyof Package): string {
   const plans = sortPlans(catalog?.plans ?? []);
   const first = plans.find((p) => p[key] === true);

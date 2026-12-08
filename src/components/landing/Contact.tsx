@@ -1,8 +1,8 @@
-// src/components/landing/Contact.tsx
-// CIERRE + CONTACTO Un solo formulario con dos motivos, demo o pregunta.
+// El cierre de cada página: un solo formulario con dos motivos, demo o pregunta.
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { CONTACT_LIMITS, ContactError, contactApi, type ContactIntent } from '../../api/contact.api';
+import { EMAIL_PATTERN } from '../shared/email';
 import { OPEN_DEMO_EVENT, prefersReducedMotion } from './motion';
 import RevealText from './RevealText';
 import { Segmented, Wrap } from './ui';
@@ -102,7 +102,7 @@ export default function Contact({ hasFree, plansHref = '#precios' }: { hasFree: 
     const bad: Partial<Record<Field, string>> = {};
     if (!v.name.trim()) bad.name = MESSAGES.name;
     if (!v.organization.trim()) bad.organization = MESSAGES.organization;
-    if (!/^\S+@\S+\.\S+$/.test(v.email.trim())) bad.email = MESSAGES.email;
+    if (!EMAIL_PATTERN.test(v.email.trim().toLowerCase())) bad.email = MESSAGES.email;
     if (!isDemo && !v.message.trim()) bad.message = MESSAGES.message;
     setErrors(bad);
     const first = Object.keys(bad)[0];
@@ -154,8 +154,7 @@ export default function Contact({ hasFree, plansHref = '#precios' }: { hasFree: 
       <Wrap>
         <div className="grid items-start gap-12 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:gap-[72px]">
           <div>
-            {/* Juls, 22-nov-2026: era el título más grande del sitio (hasta 104 px) y
-                pesaba más que el propio hero. Ahora mide lo mismo que los demás. */}
+            {/* Del tamaño de los demás títulos: a 104 px pesaba más que el hero. */}
             <RevealText className="font-display text-[clamp(34px,5vw,68px)] leading-[1.02] font-semibold tracking-[-.05em] text-white">
               Empiece a escuchar hoy.
             </RevealText>
@@ -219,10 +218,8 @@ export default function Contact({ hasFree, plansHref = '#precios' }: { hasFree: 
                     <textarea id="c-message" maxLength={CONTACT_LIMITS.message} value={v.message} onChange={(e) => set('message')(e.target.value)} className={`${input} min-h-[110px] resize-y`} {...err('message')} />
                   </F>
 
-                  {/* Señuelo para bots. Fuera de la pantalla con CSS y no con
-                      type="hidden", que algunos bots saben saltarse; fuera del
-                      tabulador y de los lectores de pantalla, así que una persona
-                      no lo llena nunca. Lleno, el servidor finge el éxito. */}
+                  {/* Señuelo para bots: fuera de pantalla con CSS (un type="hidden" se lo saltan),
+                      del tabulador y de los lectores de pantalla. Lleno, el servidor finge el éxito. */}
                   <div aria-hidden="true" className="absolute -left-[9999px] h-px w-px overflow-hidden">
                     <label htmlFor="c-website">Sitio web</label>
                     <input id="c-website" name="website" type="text" tabIndex={-1} autoComplete="off" value={v.website} onChange={(e) => set('website')(e.target.value)} />

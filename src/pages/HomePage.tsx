@@ -1,6 +1,4 @@
-// src/pages/HomePage.tsx
-// LA LANDING · rediseño aprobado por Juls el 18-nov-2026 (ronda 7) Solo
-// compone las secciones; cada una vive en `components/landing/`.
+// La landing. Solo compone las secciones; cada una vive en `components/landing/`.
 import Footer from '../components/shared/Footer';
 import Navbar from '../components/shared/Navbar';
 import Advisory from '../components/landing/Advisory';

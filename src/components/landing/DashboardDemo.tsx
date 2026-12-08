@@ -1,7 +1,5 @@
-// src/components/landing/DashboardDemo.tsx
-// EL PANEL DEL HERO, TRABAJANDO SOLO Copia la Vista General del panel real de
-// Cliente (Inter, esquinas rectas, fondo neutral-100, riel de 264 px
-// escalado).
+// El panel del hero, trabajando solo: copia la Vista General del panel real de
+// Cliente (Inter, esquinas rectas, fondo neutral-100, riel de 264 px), escalada.
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { Bell, Download, FileText, HandCoins, Headphones, LayoutDashboard, Megaphone, Search, Shield, Users } from 'lucide-react';
 import { PRIORITY, RECORD_TYPE, STATUS, type PriorityKey, type RecordTypeKey, type StatusKey } from '../../theme/semantics';
@@ -38,8 +36,6 @@ const TREND_BASE = [18, 22, 19, 25, 21, 27, 24, 29, 26, 31, 28, 23];
 const STATUS_BASE: Record<StatusKey, number> = { new: 6, under_review: 9, awaiting_legal_response: 2, completed: 111 };
 const PRIO_BASE: Record<PriorityKey, number> = { low: 48, medium: 51, high: 24, critical: 5 };
 const KPI_BASE = { total: 128, complaint: 41, grievance: 52, suggestion: 35, month: 23 };
-
-/* ── Piezas de la maqueta ─────────────────────────────────────────────── */
 
 function MiniTag({ tone, cls = '' }: { tone: { short: string; tag: string }; cls?: string }) {
   return <span className={`inline-flex h-4 items-center px-1.5 text-[9px] font-semibold whitespace-nowrap ${tone.tag} ${cls}`}>{tone.short}</span>;
@@ -122,8 +118,6 @@ function Pane({ title, aside, children, className = '' }: { title: string; aside
     </div>
   );
 }
-
-/* ── La maqueta ────────────────────────────────────────────────────────── */
 
 export default function DashboardDemo() {
   const slot = useRef<HTMLDivElement>(null);

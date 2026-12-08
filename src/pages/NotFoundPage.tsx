@@ -1,5 +1,5 @@
-// src/pages/NotFoundPage.tsx
-// LA 404 · rehecha el 24-nov-2026 Tenía el diseño de antes del rediseño:
+// La 404, con el navbar y el pie del sitio: ofrece las páginas principales y una
+// línea para quien buscaba el canal de su organización.
 import { useEffect } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { HERO_H1 } from '../components/landing/blocks';

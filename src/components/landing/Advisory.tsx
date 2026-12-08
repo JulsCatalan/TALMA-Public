@@ -1,4 +1,3 @@
-// src/components/landing/Advisory.tsx
 // «Usted decide quién investiga» y los casos de uso.
 import RevealText from './RevealText';
 import { Icon3D, Wrap } from './ui';

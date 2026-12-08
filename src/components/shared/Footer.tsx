@@ -1,6 +1,5 @@
-// src/components/shared/Footer.tsx
-// Compartido por todas las páginas. Desde el 22-nov-2026 lleva también las
-// páginas del sitio, las mismas del navbar: Producto y Soluciones con sus cuatro giros.
+// El pie de todas las páginas del sitio, con las mismas páginas que el navbar
+// (Producto y los cuatro giros de Soluciones).
 import { Link } from 'react-router-dom';
 import { LOGIN_URL, SHOW_ABOUT, SIGNUP_URL } from './links';
 import { SOLUTIONS } from './solutions';

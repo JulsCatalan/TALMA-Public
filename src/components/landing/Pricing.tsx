@@ -1,6 +1,5 @@
-// src/components/landing/Pricing.tsx
-// PRECIOS · todo sale de GET /subscription/packages No se escribe aquí ni un
-// precio, ni un límite, ni el ahorro anual:
+// Precios: todo sale de GET /subscription/packages. Aquí no se escribe ni un
+// precio, ni un límite, ni el ahorro anual: escritos a mano, la landing llegó a mentir.
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { isFree, isQuoted, monthsText, planName, sortPlans, yearlyFreeMonths, type Catalog, type Package } from '../../api/packages.api';
@@ -191,10 +190,8 @@ export default function Pricing({ catalog, failed, page = false, period: periodP
     <section id="precios" className={page ? 'bg-linear-to-b from-brand-blue/4 to-white to-70% pt-16 pb-14 sm:pb-[72px]' : 'bg-neutral-50 py-20 sm:py-[120px]'}>
       <Wrap className={page ? 'pt-14 sm:pt-20' : ''}>
         <div className={`mb-10 grid gap-[18px] sm:mb-14 ${page ? 'max-w-[880px]' : 'max-w-[820px]'}`}>
-          {/* `key`: el título cambia cuando llega el catálogo, y SplitText ya lo
-              había partido con el texto viejo. Sin volver a montarlo, el lector
-              de pantalla leía el título anterior y, al girar el teléfono, volvía
-              a salir en pantalla. */}
+          {/* `key`: el título cambia cuando llega el catálogo y SplitText ya lo había
+              partido con el texto viejo; sin volver a montarlo, reaparecía el anterior. */}
           <RevealText key={hasFree ? 'free' : 'paid'} as={page ? 'h1' : 'h2'} onLoad={page}
             className={`font-display font-semibold text-neutral-950 ${page ? 'text-[clamp(40px,5.4vw,76px)] leading-[.98] tracking-[-.055em] text-balance' : 'text-[clamp(34px,5vw,68px)] leading-[1.02] tracking-[-.05em]'}`}>
             {hasFree ? 'Empiece gratis. Crezca cuando lo necesite.' : 'Precios claros, sin sorpresas.'}

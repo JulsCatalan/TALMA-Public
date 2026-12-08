@@ -1,9 +1,6 @@
 export type RecordType = 'complaint' | 'grievance' | 'suggestion';
 
-/**
- * Submit public complaint (request) record_type discrimina qué campos son
- * requeridos
- */
+/** Lo que se manda al enviar. `record_type` decide qué campos van. */
 interface BaseSubmitData {
   record_type: RecordType;
   complainant_type: string;
@@ -35,19 +32,17 @@ interface SubmitSimpleData extends BaseSubmitData {
 
 export type SubmitPublicComplaintData = SubmitComplaintData | SubmitSimpleData;
 
-/**
- * Submit public complaint (response payload)
- */
+/** La respuesta de un envío. */
 export interface SubmitComplaintResponse {
   folio: string;
   tracking_code: string | null;
-  complaint_id: string;
   record_type: RecordType;
   /** Si algún archivo no se pudo guardar, el reporte se guarda igual y lo dice aquí. */
   files_attached?: number;
   files_failed?: number;
   files_failed_names?: string[];
 }
+
 /** Consulta por código de seguimiento (POST /complaints/public/:slug/track). */
 export type PublicTrackingStatus = 'received' | 'in_review' | 'closed';
 

@@ -1,4 +1,3 @@
-// src/components/landing/ui.tsx
 // Piezas pequeñas que se repiten en varias secciones de la landing.
 import { useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import type { Tone } from '../../theme/semantics';

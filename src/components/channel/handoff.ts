@@ -1,6 +1,5 @@
-// src/components/channel/handoff.ts
-// EL CÓDIGO DE SEGUIMIENTO, DE LA CONFIRMACIÓN A LA CONSULTA · 24-nov-2026
-// Pasa EN MEMORIA, no en el estado del router.
+// El código de seguimiento pasa de la confirmación a la consulta en memoria: en
+// el estado del router quedaría guardado en `history.state`.
 
 let pending: string | null = null;
 
@@ -9,7 +8,7 @@ export function handOffCode(code: string) {
   pending = code;
 }
 
-/** La consulta lo lee al montarse. Leer no lo borra: */
+/** La consulta lo lee al montarse. Leer no lo borra: en desarrollo React monta dos veces y la segunda lo perdería. */
 export function peekCode(): string | null {
   return pending;
 }

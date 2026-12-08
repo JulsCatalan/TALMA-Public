@@ -10,6 +10,13 @@
   --font-display: "Geist", "Inter", system-ui, sans-serif;
   --font-sans: "Inter", system-ui, sans-serif;
   --font-mono: "Geist Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  /* El indicador de carga espera 0.6 s antes de verse: si la página llega antes, no parpadea. */
+  --animate-appear-late: appear 0.2s ease-out 0.6s both;
+  @keyframes appear {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
 }
 
 /* En el body y no con `*`: con `*` cada elemento se pone Inter por su cuenta y los
@@ -21,22 +28,13 @@ html, body {
 html { scroll-behavior: smooth; }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
 
-/* El navbar es fijo y mide 64 px (h-16). Sin esto, lo que el navegador trae a
-   la vista —un ancla, o el elemento que recibe el foco al ir hacia atrás con
-   Shift+Tab— queda debajo del navbar y no se ve. Por eso #contacto y las
-   secciones legales ya no necesitan sumar su propio margen por el navbar. */
+/* El navbar fijo mide 64 px (h-16): sin esto, lo que el navegador trae a la vista
+   (un ancla, el foco al volver con Shift+Tab) quedaba debajo de él. */
 html { scroll-padding-top: 4rem; }
 
-/* EL FOCO DE TECLADO (auditoría del 22-nov-2026).
-   El anillo del navegador toma el color del texto: en un botón navy, el texto
-   es blanco y el anillo salía blanco sobre la página blanca, o sea invisible.
-   Quien navega con teclado no veía en qué botón estaba.
-
-   · Solo en el sitio: `[data-site]` lo pone el navbar. El formulario público
-     no lo lleva, porque ahí manda el color de la empresa cliente, no el navy.
-   · En `@layer base` y con `:where()`, para que no pese nada: un campo con su
-     propio estilo de foco (los del formulario de contacto) lo conserva.
-   · `:focus-visible` y no `:focus`: con el ratón no aparece. */
+/* El anillo del navegador toma el color del texto, y en un botón navy salía blanco
+   sobre blanco. Solo en el sitio (`[data-site]`, lo pone el navbar): en el canal manda
+   el color de la empresa. Con `:where()` no pesa, y un campo con su propio foco lo conserva. */
 @layer base {
   :where(:root:has([data-site])) :where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
     outline: 2px solid var(--color-brand-blue);

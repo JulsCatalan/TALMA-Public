@@ -1,7 +1,5 @@
-// src/components/channel/theme.ts
-// LOS COLORES DE LA EMPRESA, HECHOS LEGIBLES · 24-nov-2026 El formulario
-// público y la consulta llevan los dos colores que elige cada empresa en su
-// panel:
+// Los colores de la empresa, hechos legibles: de su `primary_color` salen el relleno,
+// el texto encima y una versión para bordes, enlaces y anillos que llega a 3:1 sobre blanco.
 import type { CSSProperties } from 'react';
 
 const HEX = /^#?([0-9a-f]{3}|[0-9a-f]{6})$/i;

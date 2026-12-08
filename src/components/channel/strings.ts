@@ -1,4 +1,3 @@
-// src/components/channel/strings.ts
 // Los textos que comparten el formulario público y la consulta por código.
 // Los dos idiomas van a la par: un texto nuevo necesita su pareja.
 import type { RecordType } from '../../types/complaint.types';
@@ -9,6 +8,9 @@ const es = {
   language: 'Idioma',
   langName: { es: 'Español', en: 'English' },
   loading: 'Cargando…',
+  // El título de la pestaña: el mismo en el formulario, la confirmación y la
+  // consulta, para que el historial no diga qué se hizo.
+  channelTitle: (company: string) => `Canal de ${company}`,
   confidentialOf: (company: string) => `Canal confidencial de ${company}`,
   privacy: 'Política de privacidad',
   terms: 'Términos y condiciones',
@@ -27,6 +29,7 @@ const en: typeof es = {
   language: 'Language',
   langName: { es: 'Español', en: 'English' },
   loading: 'Loading…',
+  channelTitle: (company: string) => `${company} channel`,
   confidentialOf: (company: string) => `Confidential channel of ${company}`,
   privacy: 'Privacy policy',
   terms: 'Terms and conditions',

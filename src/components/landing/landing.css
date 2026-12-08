@@ -1,6 +1,5 @@
-/* src/components/landing/landing.css
-   Solo lo que Tailwind no puede escribir en una clase: keyframes y la franja
-   infinita de giros. Todo lo demás de la landing va en clases. */
+/* Solo lo que Tailwind no puede escribir en una clase: los keyframes. Todo lo
+   demás de la landing va en clases. */
 
 /* Un registro nuevo entra en la maqueta del hero */
 @keyframes demo-row-in {

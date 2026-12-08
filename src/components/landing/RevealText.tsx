@@ -1,5 +1,5 @@
-// src/components/landing/RevealText.tsx
-// Títulos que aparecen línea por línea, como en la maqueta aprobada.
+// Títulos que suben línea por línea (SplitText de GSAP); con «reducir
+// movimiento», quietos.
 import { useRef, type ElementType, type ReactNode } from 'react';
 import { gsap, SplitText, useGSAP, prefersReducedMotion } from './motion';
 

@@ -1,5 +1,5 @@
-// src/components/landing/ComplianceCost.tsx
-// LO QUE CUESTA NO TENERLO La compra de un canal de denuncias es reactiva:
+// «Lo que cuesta no tenerlo»: la compra de un canal es reactiva, así que se enseña
+// la multa. Sin la fuente de la cifra (`FINE.sourceUrl`) sale solo en desarrollo.
 import type { Catalog } from '../../api/packages.api';
 import RevealText from './RevealText';
 import { Wrap } from './ui';

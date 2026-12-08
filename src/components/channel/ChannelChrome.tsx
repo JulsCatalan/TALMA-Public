@@ -1,7 +1,7 @@
-// src/components/channel/ChannelChrome.tsx
-// EL MARCO DEL CANAL PÚBLICO · rediseño aprobado por Juls el 24-nov-2026 Las
-// piezas del panel de Cliente (`Pane`:
-import { useEffect, useRef, type ReactNode } from 'react';
+// El marco del canal público, compartido por el formulario y la consulta: las
+// piezas del panel de Cliente (`Pane`, esquina recta, familia `neutral`) con
+// los colores de cada empresa.
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Loader2, Lock, Megaphone, RotateCw } from 'lucide-react';
 import { takeContentFocus } from '../shared/pendingFocus';
 import { CHROME, type Lang } from './strings';
@@ -28,14 +28,13 @@ export function ChannelPage({ primary, secondary, lang, title, width = 'max-w-2x
     return () => { root.lang = before; };
   }, [lang]);
 
-  // Fuera de los buscadores. Un canal se comparte con un QR o un enlace, no se
-  // busca; indexado, Google enseñaría la lista de empresas cliente y el canal
-  // de cada una. index.html dice «index, follow» para todo el sitio.
+  // Fuera de los buscadores: un canal se comparte con un QR o un enlace, no se
+  // busca. index.html ya lo marca al cargar una URL de /canal; al salir del
+  // canal, el resto del sitio vuelve a ser indexable.
   useEffect(() => {
     const robots = document.querySelector('meta[name="robots"]');
-    const before = robots?.getAttribute('content');
     robots?.setAttribute('content', 'noindex, nofollow');
-    return () => { if (before) robots?.setAttribute('content', before); };
+    return () => robots?.setAttribute('content', 'index, follow');
   }, []);
 
   // Si se llegó desde otra página mientras esta cargaba, el foco que App.tsx no
@@ -46,7 +45,7 @@ export function ChannelPage({ primary, secondary, lang, title, width = 'max-w-2x
   }, []);
 
   // «Atrás» desde otro sitio puede devolver esta página tal como se dejó (la
-  // caché de ida y vuelta del navegador):
+  // caché de ida y vuelta), con un código de seguimiento a la vista: se recarga.
   useEffect(() => {
     const onShow = (e: PageTransitionEvent) => { if (e.persisted) window.location.reload(); };
     window.addEventListener('pageshow', onShow);
@@ -86,30 +85,38 @@ export function LangToggle({ lang, onChange, disabled = false }: { lang: Lang; o
   );
 }
 
-/** La empresa: logo (o un megáfono en su color), título y nombre. */
+/**
+ * La empresa: logo (o un megáfono en su color), título y nombre. El título y
+ * la bienvenida los escribe la empresa en español: van con `lang="es"` aunque
+ * la página esté en inglés, para que un lector de pantalla los pronuncie bien.
+ */
 export function ChannelHeader({ title, company, logoUrl, welcome, children }: {
   title: string; company: string; logoUrl: string | null; welcome?: string | null; children?: ReactNode;
 }) {
+  // Un logo que no carga se ve como el canal sin logo, no como una imagen rota.
+  const [failedLogo, setFailedLogo] = useState<string | null>(null);
+  const showLogo = Boolean(logoUrl) && logoUrl !== failedLogo;
   return (
     <section className="border border-neutral-200 bg-white shadow-[inset_0_3px_0_var(--p)]">
       <div className="px-5 pt-6 pb-5 sm:px-6">
         <div className="flex items-center gap-3.5">
-          {logoUrl ? (
+          {showLogo ? (
             // `no-referrer`: el almacén de los logos no tiene por qué saber desde
             // qué canal se pidió la imagen.
-            <img src={logoUrl} alt={company} referrerPolicy="no-referrer" className="h-14 w-auto max-w-[180px] shrink-0 object-contain" />
+            <img src={logoUrl ?? undefined} alt={company} referrerPolicy="no-referrer" onError={() => setFailedLogo(logoUrl)}
+              className="h-14 w-auto max-w-[180px] shrink-0 object-contain" />
           ) : (
             <span aria-hidden="true" className="inline-flex h-12 w-12 shrink-0 items-center justify-center bg-(--p) text-(--on-p)">
               <Megaphone className="h-[22px] w-[22px]" />
             </span>
           )}
           <div className="min-w-0">
-            <h1 className="text-lg leading-snug font-semibold text-neutral-900 sm:text-xl">{title}</h1>
+            <h1 lang="es" className="text-lg leading-snug font-semibold text-neutral-900 sm:text-xl">{title}</h1>
             <p className="text-sm text-neutral-500">{company}</p>
           </div>
         </div>
         {welcome && (
-          <p className="mt-4 border-t border-neutral-100 pt-4 text-[15px] leading-relaxed whitespace-pre-line text-neutral-700">{welcome}</p>
+          <p lang="es" className="mt-4 border-t border-neutral-100 pt-4 text-[15px] leading-relaxed whitespace-pre-line text-neutral-700">{welcome}</p>
         )}
       </div>
       {children}
@@ -117,10 +124,7 @@ export function ChannelHeader({ title, company, logoUrl, welcome, children }: {
   );
 }
 
-/**
- * La caja del panel (`Pane` en Cliente). Con `step`, lleva el número del paso
- * en el color de la empresa:
- */
+/** La caja del panel (`Pane` en Cliente). Con `step`, lleva el número del paso en el color de la empresa. */
 export function Pane({ step, title, titleId, children, className = '' }: {
   step?: number; title: ReactNode; titleId?: string; children: ReactNode; className?: string;
 }) {
@@ -139,7 +143,7 @@ export function Pane({ step, title, titleId, children, className = '' }: {
   );
 }
 
-/** El pie. Los legales abren en otra pestaña: */
+/** El pie. Los legales abren en otra pestaña: en la misma se perdía lo escrito. */
 export function ChannelFooter({ company, lang }: { company: string; lang: Lang }) {
   const s = CHROME[lang];
   // 24 px de alto como mínimo (WCAG 2.5.8): en el celular quedaban en 20.
@@ -192,7 +196,7 @@ export function ChannelNotFound({ lang, onLang }: { lang: Lang; onLang: (l: Lang
   );
 }
 
-/** El canal no se pudo cargar (sin red, un fallo del servidor): */
+/** El canal no se pudo cargar (sin red, un fallo del servidor): no es lo mismo que «no existe». */
 export function ChannelUnavailable({ lang, onLang, onRetry }: { lang: Lang; onLang: (l: Lang) => void; onRetry: () => void }) {
   const s = CHROME[lang];
   return (

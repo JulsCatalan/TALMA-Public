@@ -20,6 +20,8 @@
     />
     <meta name="author" content="Talma Tech" />
     <meta name="robots" content="index, follow" />
+    <!-- Un canal de denuncias se comparte, no se busca: se marca antes de que cargue el JS. -->
+    <script>if (/^\/canal(\/|$)/i.test(location.pathname)) document.querySelector('meta[name="robots"]').content = 'noindex, nofollow';</script>
     <link rel="canonical" href="https://talmatech.com/" />
 
     <!-- Open Graph -->
@@ -92,6 +94,12 @@
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@500;600;700&family=Geist+Mono:wght@500;600&family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&display=swap" />
   </head>
   <body>
+    <noscript>
+      <p style="font-family: system-ui, sans-serif; max-width: 32rem; margin: 3rem auto; padding: 0 1rem; line-height: 1.5;">
+        Esta página necesita JavaScript. Actívelo en su navegador.<br />
+        <span lang="en">This page needs JavaScript. Please enable it in your browser.</span>
+      </p>
+    </noscript>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

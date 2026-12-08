@@ -1,6 +1,5 @@
-// src/pages/PricingPage.tsx
-// PRECIOS · ronda 3 de la maqueta de páginas, aprobada por Juls el
-// 22-nov-2026 Igual que la sección de la landing:
+// Precios. Como la sección de la landing, todo sale del catálogo: aquí no se
+// escribe ningún precio ni a qué plan pertenece una función.
 import { useState, type ReactNode } from 'react';
 import { isFree, isQuoted, monthsText, planName, sortPlans, yearlyFreeMonths, type Package } from '../api/packages.api';
 import { Cell, Cells, H2, PageShell, Section, SectionHead } from '../components/landing/blocks';
@@ -62,7 +61,7 @@ function rows(period: Period, legal: Package | null): Row[] {
   ];
 }
 
-/** En escritorio, la tabla entera. En el celular no caben cuatro columnas: */
+/** En escritorio, la tabla entera. En el celular no caben cuatro columnas: se ve un plan a la vez. */
 function Comparison({ plans, period, legal }: { plans: Package[]; period: Period; legal: Package | null }) {
   const featured = Math.max(0, plans.findIndex((p) => p.tier_name === 'standard'));
   const [col, setCol] = useState(featured);
@@ -90,7 +89,7 @@ function Comparison({ plans, period, legal }: { plans: Package[]; period: Period
         <table className="w-full border-collapse text-left text-[14.5px] lg:min-w-[780px]">
           <thead>
             <tr>
-              <th className="px-3.5 py-5 md:px-[18px]"><span className="sr-only">Función</span></th>
+              <th scope="col" className="px-3.5 py-5 md:px-[18px]"><span className="sr-only">Función</span></th>
               {plans.map((p, i) => (
                 <th key={p.tier_name} scope="col"
                   className={`${cellCls(i)} px-3.5 py-5 align-bottom font-display text-lg font-semibold tracking-[-.02em] md:px-[18px] ${i === featured ? 'relative text-brand-blue before:absolute before:inset-x-0 before:top-0 before:h-[3px] before:bg-brand-blue' : 'text-neutral-950'}`}>
@@ -100,7 +99,7 @@ function Comparison({ plans, period, legal }: { plans: Package[]; period: Period
             </tr>
           </thead>
           {groups.map((g) => (
-            <tbody key={g.title ?? 'precio'}>
+            <tbody key={g.title ?? 'price'}>
               {g.title && (
                 <tr className="border-t border-neutral-200 bg-neutral-50">
                   <th scope="rowgroup" colSpan={plans.length + 1} className="px-3.5 py-2.5 text-[13px] font-medium text-neutral-500 md:px-[18px]">{g.title}</th>
@@ -156,7 +155,7 @@ export default function PricingPage() {
   ];
 
   return (
-    <PageShell title="Precios">
+    <PageShell title="Precios" description="Los planes y lo que incluye cada uno.">
       <Pricing page catalog={catalog} failed={failed} period={period} onPeriod={setPeriod} />
 
       {(legal?.monthly_price_mxn != null || extraPrice != null) && (

@@ -1,5 +1,4 @@
-// src/components/landing/Compliance.tsx
-// La tabla de normas, en tres columnas (Juls quitó «Qué pide, en corto»).
+// La tabla de normas. Las filas viven en laws.ts, pendientes de la revisión del abogado.
 import { LAWS } from './laws';
 import RevealText from './RevealText';
 import { Wrap } from './ui';
@@ -12,15 +11,15 @@ export function LawTable({ rows, showWho = true }: { rows: [string, string, stri
       <table className="block w-full border-collapse text-[15px] md:table md:min-w-[640px]">
         <thead className="hidden md:table-header-group">
           <tr className="bg-neutral-50 text-left text-[13px] text-neutral-500">
-            <th className="px-5 py-4 font-medium">Norma</th>
-            <th className="px-5 py-4 font-medium">Cómo ayuda TALMA</th>
-            {showWho && <th className="px-5 py-4 font-medium">Aplica a</th>}
+            <th scope="col" className="px-5 py-4 font-medium">Norma</th>
+            <th scope="col" className="px-5 py-4 font-medium">Cómo ayuda TALMA</th>
+            {showWho && <th scope="col" className="px-5 py-4 font-medium">Aplica a</th>}
           </tr>
         </thead>
         <tbody className="block md:table-row-group">
           {rows.map(([law, how, who]) => (
             <tr key={law} className="mb-2.5 block rounded-xl border border-neutral-200 bg-white p-4 md:mb-0 md:table-row md:rounded-none md:border-0 md:border-t md:p-0">
-              <td className="mb-1.5 block font-medium text-neutral-950 md:mb-0 md:table-cell md:w-[38%] md:px-5 md:py-4 md:align-top">{law}</td>
+              <th scope="row" className="mb-1.5 block text-left font-medium text-neutral-950 md:mb-0 md:table-cell md:w-[38%] md:px-5 md:py-4 md:align-top">{law}</th>
               <td className="block text-neutral-700 md:table-cell md:px-5 md:py-4 md:align-top">{how}</td>
               {showWho && <td className="mt-2.5 block text-[13px] text-neutral-500 md:mt-0 md:table-cell md:px-5 md:py-4 md:align-top md:text-[15px] md:text-neutral-700">{who}</td>}
             </tr>

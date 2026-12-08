@@ -1,5 +1,5 @@
-// src/components/shared/pendingFocus.ts
-// Al cambiar de página, App.tsx lleva el foco a `#contenido`.
+// Al cambiar de página, App.tsx lleva el foco a `#contenido`. Si la página aún
+// está cargando, el foco queda pendiente y se lo pone ella al montarse.
 let pending = false;
 
 export function deferContentFocus(value: boolean) {

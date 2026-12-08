@@ -1,4 +1,3 @@
-// src/types/channel.types.ts
 import type { RecordType } from './complaint.types';
 
 export interface ComplaintType {
@@ -19,17 +18,14 @@ export interface ComplaintCategory {
   complaints: ComplaintType[];
 }
 
-// ✅ v4.5: Solo categorías de delitos (aplican únicamente a record_type = 'complaint')
-export interface ComplaintCategories {
-  harassment: ComplaintCategory;
-  discrimination: ComplaintCategory;
-  fraud_corruption: ComplaintCategory;
-  theft_damage: ComplaintCategory;
-  safety_violations: ComplaintCategory;
-  other_crime: ComplaintCategory;
-}
-
-export type ComplaintCategoryKey = keyof ComplaintCategories;
+/**
+ * Solo para denuncias. El servidor acepta estas seis claves, pero un canal
+ * puede traer menos (el default de la base trae cuatro) o ninguna.
+ */
+export type ComplaintCategories = Partial<Record<
+  'harassment' | 'discrimination' | 'fraud_corruption' | 'theft_damage' | 'safety_violations' | 'other_crime',
+  ComplaintCategory
+>>;
 
 export interface PublicChannelConfigInactive {
   company_name: string;
@@ -48,16 +44,17 @@ export interface PublicChannelConfigActive {
   form_title: string;
   welcome_message: string | null;
   confirmation_message: string | null;
-  complaint_categories: ComplaintCategories;
+  /** Puede llegar como texto JSON o vacío: se lee con tolerancia. */
+  complaint_categories: ComplaintCategories | string | null;
   enabled_record_types: RecordType[];
   allow_anonymous_complaints: boolean;
   allow_file_attachments: boolean;
-  max_files: number;
-  max_file_size_mb: number;
-  allowed_file_types: string[];
+  max_files: number | null;
+  max_file_size_mb: number | null;
+  allowed_file_types: string[] | string | null;
   /** Topes por familia que aplica el servidor (imagen/video/audio, en MB). */
   file_size_limits_mb?: { image: number; video: number; audio: number };
-  custom_fields: CustomField[];
+  custom_fields: CustomField[] | string | null;
   can_receive_complaints: true;
   subscription_message: null;
 }

@@ -1,9 +1,6 @@
-// src/api/packages.api.ts
-// LOS PLANES, LEÍDOS DEL BACKEND Antes esta lista estaba ESCRITA A MANO en
-// `HomePage.tsx`, y para cuando se conectó ya mentía:
-import { handleResponse } from './http';
-
-const API_URL = import.meta.env.VITE_API_URL || '/api';
+// Los planes salen del backend, nunca del código: escritos a mano, la landing
+// llegó a anunciar planes y precios que ya no existían.
+import { requestJson } from './http';
 
 /** Tal y como lo devuelve el backend: en inglés y con los precios en MXN. */
 export interface Package {
@@ -42,7 +39,7 @@ export interface Catalog {
   extraUserAddon: Package | null;
 }
 
-/** `addons` va FUERA de `data` desde el contrato final (19-nov-2026): */
+/** Los complementos van fuera de `data`, como array; se acepta también la forma de objeto. */
 type RawAddons = Package[] | Record<string, Package | null | undefined> | undefined;
 
 /** Hay dos complementos (asesoría y usuario extra): se elige por slug, nunca «el primero». */
@@ -54,10 +51,7 @@ const findAddon = (addons: RawAddons, data: Package[], slug: string, key: string
   return keyed ?? candidates.find((p) => p?.slug === slug) ?? null;
 };
 
-/**
- * El catálogo de hoy no trae `kind`: son seis planes cruzados, tres con
- * asesoría y tres sin ella.
- */
+/** Sin `kind` es el catálogo anterior: seis planes cruzados, y se enseñan los tres sin asesoría. */
 const normalize = (data: Package[], addons: RawAddons): Catalog => {
   const hasKind = data.some((p) => p.kind);
   if (!hasKind) {
@@ -72,17 +66,14 @@ const normalize = (data: Package[], addons: RawAddons): Catalog => {
 
 export const packagesApi = {
   catalog: async (): Promise<Catalog> => {
-    // Con tope de 10 s: Render en frío puede no contestar nunca, y sin tope
-    // la sección se quedaba en esqueletos para siempre en vez de ofrecer el
-    // correo.
-    const res = await fetch(`${API_URL}/subscription/packages`, {
-      signal: AbortSignal.timeout(10_000),
-      credentials: 'omit',
-    });
-    const json = (await handleResponse<Package[]>(res)) as { data?: Package[]; addons?: RawAddons };
-    const catalog = normalize(json.data ?? [], json.addons);
-    // Un catálogo vacío es un fallo, no «no hay planes»: sin esto la sección
-    // enseñaba una rejilla vacía y ni precios ni el correo de contacto.
+    // Tope de 10 s: un servidor en frío puede no contestar nunca, y la sección
+    // se quedaba en esqueletos en vez de ofrecer el correo.
+    const res = await requestJson<Package[]>('/subscription/packages', { timeoutMs: 10_000 });
+    if (!res.ok || !res.body) throw new Error(`packages request failed (${res.status})`);
+    const { data = [], addons } = res.body as { data?: Package[]; addons?: RawAddons };
+    const catalog = normalize(data, addons);
+    // Un catálogo vacío es un fallo, no «no hay planes»: así se ofrece el correo
+    // en vez de una rejilla vacía.
     if (catalog.plans.length === 0) throw new Error('empty catalog');
     return catalog;
   },
@@ -90,12 +81,12 @@ export const packagesApi = {
 
 /** `tier_name` viaja en inglés porque de esa columna tiran los otros dos repos. */
 const NAME: Record<string, string> = {
-  // catálogo nuevo
+  // catálogo actual
   free: 'Gratis',
   standard: 'Estándar',
   professional: 'Profesional',
   enterprise: 'Enterprise',
-  // catálogo de hoy
+  // catálogo anterior
   starter: 'Starter',
   pro: 'Pro',
   advanced: 'Avanzado',
@@ -113,10 +104,7 @@ export const sortPlans = (plans: Package[]): Package[] =>
 export const isQuoted = (p: Package): boolean => p.monthly_price_mxn == null;
 export const isFree = (p: Package): boolean => p.monthly_price_mxn === 0;
 
-/**
- * Cuántos meses enteros regala el pago anual, comparado con doce
- * mensualidades.
- */
+/** Cuántos meses enteros regala el pago anual frente a doce mensualidades. */
 export const yearlyFreeMonths = (plans: Package[]): number => {
   const paid = plans.filter((p) => (p.monthly_price_mxn ?? 0) > 0 && p.yearly_price_mxn != null);
   if (!paid.length) return 0;

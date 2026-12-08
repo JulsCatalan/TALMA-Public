@@ -1,6 +1,5 @@
-// src/pages/AboutPage.tsx
-// NOSOTROS · ronda 3 de la maqueta, aprobada por Juls el 22-nov-2026 ⚠️ TEXTO
-// PROVISIONAL, A PROPÓSITO.
+// Nosotros. ⚠️ Texto provisional a propósito: en producción está oculta
+// (`SHOW_ABOUT`) hasta que tenga el suyo.
 import { Cell, Cells, H2, PageShell, Section, SectionHead } from '../components/landing/blocks';
 import RevealText from '../components/landing/RevealText';
 import { Icon3D, Wrap } from '../components/landing/ui';

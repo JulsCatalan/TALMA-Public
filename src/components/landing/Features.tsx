@@ -1,6 +1,4 @@
-// src/components/landing/Features.tsx
-// Funciones. Tres llevan más peso porque son lo que más pregunta quien
-// compra:
+// Funciones. Tres llevan más peso porque son lo que más pregunta quien compra.
 import { Fragment, type ReactNode } from 'react';
 import { PRIORITY, RECORD_TYPE, STATUS } from '../../theme/semantics';
 import type { Catalog, Package } from '../../api/packages.api';
@@ -63,14 +61,14 @@ export function RolesTable() {
       <table className="w-full border-collapse text-[13px]">
         <thead>
           <tr className="text-[11.5px] leading-tight text-neutral-500">
-            <th className="pb-2 text-left font-medium"><span className="sr-only">Permiso</span></th>
-            {['Propietario', 'Administrador', 'Usuario estándar'].map((r) => <th key={r} className="px-1 pb-2 align-bottom font-medium">{r}</th>)}
+            <th scope="col" className="pb-2 text-left font-medium"><span className="sr-only">Permiso</span></th>
+            {['Propietario', 'Administrador', 'Usuario estándar'].map((r) => <th key={r} scope="col" className="px-1 pb-2 align-bottom font-medium">{r}</th>)}
           </tr>
         </thead>
         <tbody>
           {ROLES.map(([perm, ...who]) => (
             <tr key={perm} className="border-t border-neutral-200">
-              <td className="py-[9px] pr-1 text-neutral-700">{perm}</td>
+              <th scope="row" className="py-[9px] pr-1 text-left font-normal text-neutral-700">{perm}</th>
               {who.map((ok, i) => (
                 <td key={i} className="px-1 py-[9px] text-center">
                   {ok ? <CheckIcon className="inline h-4 w-4 text-brand-blue" /> : <span className="text-neutral-300">—</span>}

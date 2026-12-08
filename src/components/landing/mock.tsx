@@ -1,6 +1,5 @@
-// src/components/landing/mock.tsx
-// LAS PIEZAS DEL PANEL Y DEL FORMULARIO, PARA ENSEÑARLAS FUERA DEL PRODUCTO
-// Nacieron dentro de «Cómo funciona».
+// Maquetas del panel y del formulario para la landing y las páginas del navbar.
+// Los textos son copia de los del formulario (formStrings.ts): si cambian allí, aquí también.
 import { useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { CheckCircle2, Copy, EyeOff, FileText, KeyRound, Lightbulb, Megaphone, MessageSquare, Paperclip, Shield } from 'lucide-react';
 import { channelVars } from '../channel/theme';
@@ -15,8 +14,6 @@ const CLIENT_VARS = channelVars(CLIENT_COLOR);
 export const SAMPLE_CODE = 'H7QK-2M9X-TR4C-8WZB';
 
 export const ease = 'transition-all duration-500 ease-[cubic-bezier(.2,.8,.2,1)] motion-reduce:transition-none';
-
-/* ── Lienzo fijo escalado al ancho ──────────────────────────────────────── */
 
 /**
  * La maqueta se diseña a un ancho fijo y se ESCALA para caber, igual que el
@@ -61,8 +58,6 @@ export function Fit({ width, compactWidth, compactBelow = 0, center = false, chi
     </div>
   );
 }
-
-/* ── El teléfono y el formulario público ────────────────────────────────── */
 
 /** El marco del teléfono, sin posición: quien lo usa decide dónde va. */
 export function PhoneFrame({ children, className = '' }: { children: ReactNode; className?: string }) {
@@ -258,8 +253,6 @@ export function ConfirmationBody({ t }: { t: number }) {
   );
 }
 
-/* ── La lista de Registros ──────────────────────────────────────────────── */
-
 export function ListRow({ folio, track, title, tags, prio, stripe, date, extra, compact = false, className = '' }: {
   folio: string; track: string; title: string; tags: ReactNode; prio: ReactNode; stripe: string; date: string; extra?: ReactNode;
   /** En la versión compacta no caben el folio ni la fecha. */
@@ -330,8 +323,6 @@ export function RecordsCard({ count, tabs, rows, compact = false, inset = false 
     </div>
   );
 }
-
-/* ── El detalle de un caso ──────────────────────────────────────────────── */
 
 export function DetailShell({ status, children, compact = false }: { status: ReactNode; children: ReactNode; compact?: boolean }) {
   return (

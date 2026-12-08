@@ -1,6 +1,4 @@
-// src/pages/HospitalityPage.tsx
-// SOLUCIONES · HOTELES Y RESTAURANTES · 22-nov-2026 El cuarto giro de
-// Soluciones.
+// Soluciones: hoteles y restaurantes.
 import { CaseList, PageHero, PageShell, Section, SectionHead, type CaseItem } from '../components/landing/blocks';
 import { WhoGrid, type Org } from '../components/landing/Audience';
 import { LawTable } from '../components/landing/Compliance';
@@ -47,7 +45,8 @@ function HeroVisual() {
 
 export default function HospitalityPage() {
   return (
-    <PageShell title="Hoteles y restaurantes">
+    <PageShell title="Hoteles y restaurantes"
+      description="Huéspedes, comensales y su personal reportan desde el QR de la habitación, la mesa o la recepción, en español o en inglés.">
       <PageHero title="Que el huésped se queje con usted, no en una reseña."
         lead="Huéspedes, comensales y su personal reportan desde el QR de la habitación, la mesa o la recepción, en español o en inglés. Su equipo ve cada caso con fecha, responsable y respuesta."
         visual={<HeroVisual />} />

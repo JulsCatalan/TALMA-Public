@@ -1,4 +1,3 @@
-// src/components/landing/Audience.tsx
 // «Para quién»: las escuelas primero (el público principal), y después los
 // demás lugares donde mucha gente tiene algo que decir.
 import type { ReactNode } from 'react';

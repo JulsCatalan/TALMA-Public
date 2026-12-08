@@ -1,6 +1,5 @@
-// src/components/landing/HowItWorks.tsx
-// «CÓMO FUNCIONA» · cinco escenas que avanza el scroll La sección mide 560vh
-// y su contenido se queda fijo (sticky):
+// «Cómo funciona»: cinco escenas que avanza el scroll. La sección mide 560vh y su
+// contenido se queda fijo (sticky) mientras ScrollTrigger cambia de escena.
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { PRIORITY, RECORD_TYPE, STATUS } from '../../theme/semantics';
 import { CaseSystemPane, CaseThread, ConfirmationBody, DetailShell, FormLang, ListRow, Note, Phone, ReportFormBody, SAMPLE_CODE, SidePane, ease } from './mock';
@@ -36,8 +35,6 @@ function useBeats(active: boolean, beats: number[]): number {
   return n;
 }
 
-/* ── Piezas de las escenas ──────────────────────────────────────────────── */
-
 function Callout({ n, title, text, top, show }: { n: number; title: string; text: string; top: number; show: boolean }) {
   return (
     <div className={`absolute left-[330px] flex w-[270px] items-start gap-2.5 text-white ${ease} ${show ? 'translate-x-0 opacity-100' : 'translate-x-3.5 opacity-0'}`} style={{ top }}>
@@ -50,8 +47,7 @@ function Callout({ n, title, text, top, show }: { n: number; title: string; text
   );
 }
 
-/* ── Escena 1 · el formulario público ───────────────────────────────────── */
-
+// Escena 1: el formulario público.
 function SceneForm({ active, compact }: { active: boolean; compact: boolean }) {
   // tipo elegido · anónimo marcado · campos fuera · aviso · baja · botón
   const t = useBeats(active, [600, 1400, 2000, 2300, 3000, 4800]);
@@ -88,8 +84,7 @@ function SceneForm({ active, compact }: { active: boolean; compact: boolean }) {
   );
 }
 
-/* ── Escena 2 · la confirmación ─────────────────────────────────────────── */
-
+// Escena 2: la confirmación.
 function SceneCode({ active, compact }: { active: boolean; compact: boolean }) {
   const t = useBeats(active, [500, 1100]);
   return (
@@ -110,8 +105,7 @@ function SceneCode({ active, compact }: { active: boolean; compact: boolean }) {
   );
 }
 
-/* ── Escena 3 · llega a Registros ───────────────────────────────────────── */
-
+// Escena 3: llega a Registros.
 const LIST = [
   { folio: 'COL-2026-0042', track: 'FABT-7D31-X1K8-4H21', title: 'Trato de un docente de 3.º B', type: RECORD_TYPE.grievance, status: STATUS.under_review, prio: PRIORITY.medium, date: '17 nov' },
   { folio: 'COL-2026-0041', track: 'RV9V-JA4A-Y0TN-M3JN', title: 'Fila en la entrada por la mañana', type: RECORD_TYPE.suggestion, status: STATUS.new, prio: PRIORITY.low, date: '16 nov' },
@@ -154,8 +148,7 @@ function SceneList({ active }: { active: boolean }) {
   );
 }
 
-/* ── Escenas 4 y 5 · el detalle del caso ────────────────────────────────── */
-
+// Escenas 4 y 5: el detalle del caso.
 function SceneInvestigate({ active }: { active: boolean }) {
   // comentario · pasa a legal · aviso · respuesta legal · aviso
   const t = useBeats(active, [500, 1100, 1300, 1900, 2100]);
@@ -200,8 +193,6 @@ function SceneResolve({ active }: { active: boolean }) {
     </div>
   );
 }
-
-/* ── La sección ─────────────────────────────────────────────────────────── */
 
 export default function HowItWorks() {
   const section = useRef<HTMLElement>(null);

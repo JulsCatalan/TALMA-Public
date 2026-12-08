@@ -1,6 +1,5 @@
-// src/components/landing/Faq.tsx
-// Preguntas frecuentes. Cada respuesta abre y cierra animando su altura
-// (grid-rows 0fr→1fr), con botón + región en lugar de <details>:
+// Preguntas frecuentes. Cada respuesta abre y cierra animando su altura (filas de
+// 0fr a 1fr), con botón y región en vez de <details>, cuya altura no se anima.
 import { useId, useState } from 'react';
 import { monthsText, yearlyFreeMonths, type Catalog } from '../../api/packages.api';
 import RevealText from './RevealText';

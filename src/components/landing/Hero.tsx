@@ -1,4 +1,3 @@
-// src/components/landing/Hero.tsx
 import { useSyncExternalStore } from 'react';
 import DashboardDemo from './DashboardDemo';
 import RevealText from './RevealText';
@@ -15,8 +14,8 @@ const INDUSTRIES = [
 ];
 
 /**
- * Por debajo de sm la franja de giros se desliza de lado, y entonces tiene que
- * poder moverse también con teclado (axe:
+ * Por debajo de sm la franja de giros se desliza de lado, así que también tiene
+ * que poder moverse con teclado: ahí lleva `tabIndex` (axe, scrollable-region-focusable).
  */
 const NARROW = '(max-width: 639.98px)';
 function useNarrow() {
@@ -64,15 +63,9 @@ export default function Hero() {
           </div>
         </div>
 
-        {/* Los giros, quietos y una sola vez. Era una franja que se desplazaba
-            sola: Impeccable la marca porque pide atención sin que nada cambie y
-            en cada momento esconde la mitad de la lista. Con teclado tampoco
-            había forma de pararla (WCAG 2.2.2), y con «reducir movimiento» salía
-            la lista dos veces con las orillas comidas por el degradado.
-            En el celular es una línea que se desliza con el dedo (en varias
-            líneas ocupaba siete renglones); desde sm, dos líneas a la izquierda.
-            El punto va DELANTE de cada giro y el `-ml-6` lo saca de la caja en el
-            primero de cada línea, así ninguna línea empieza ni acaba en punto. */}
+        {/* Los giros, quietos: una franja que se movía sola no se podía parar con
+            teclado (WCAG 2.2.2). En el celular, una línea que se desliza con el dedo.
+            El punto va delante de cada giro y `-ml-6` lo saca de la caja: ninguna línea empieza en punto. */}
         <div className="mb-8 overflow-hidden max-sm:-mx-4 max-sm:[mask-image:linear-gradient(90deg,#000_82%,transparent)]">
           <ul aria-label="Giros para los que sirve TALMA" tabIndex={narrow ? 0 : undefined}
             className="flex gap-x-5 focus-visible:outline-offset-[-2px] gap-y-2.5 max-sm:overflow-x-auto max-sm:px-4 max-sm:pb-1 max-sm:[scrollbar-width:none] sm:-ml-6 sm:flex-wrap">

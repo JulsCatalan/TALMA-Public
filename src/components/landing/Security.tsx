@@ -1,6 +1,5 @@
-// src/components/landing/Security.tsx
-// Seguridad. Cada punto describe algo que el producto ya hace; no añadir aquí
-// nada que no esté implementado (ver CLAUDE.md:
+// Seguridad. Cada punto describe algo que el producto ya hace: no añadir aquí
+// nada que no esté implementado.
 import type { ReactNode } from 'react';
 import RevealText from './RevealText';
 import { Icon3D, Wrap } from './ui';

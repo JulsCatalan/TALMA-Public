@@ -1,11 +1,8 @@
-// src/api/contact.api.ts
-// SOLICITUDES DE DEMO Y PREGUNTAS DESDE LA LANDING El endpoint vive en la API
-// de TALMA-Cliente (`f1b6992`, 25-nov-2026):
-const API_URL = import.meta.env.VITE_API_URL || '/api';
+import { requestJson } from './http';
 
 export type ContactIntent = 'demo' | 'question';
 
-/** Los del servidor. Si cambian allí, cambian aquí. */
+/** Los del servidor (`POST /contact-requests` en TALMA-Cliente). Si cambian allí, cambian aquí. */
 export const CONTACT_LIMITS = { name: 120, organization: 160, email: 160, phone: 40, message: 4000 } as const;
 
 /** Las claves van en inglés: son lo que se escribe en la base. */
@@ -34,25 +31,18 @@ export class ContactError extends Error {
 
 export const contactApi = {
   send: async (payload: ContactRequest): Promise<void> => {
-    let res: Response;
+    let res;
     try {
-      res = await fetch(`${API_URL}/contact-requests`, {
+      res = await requestJson('/contact-requests', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(payload),
       });
     } catch {
-      // Sin red, o el servidor no contestó: status 0 para distinguirlo de un rechazo.
+      // Sin red o sin respuesta a tiempo: status 0 para distinguirlo de un rechazo.
       throw new ContactError(0, '');
     }
     if (res.ok) return;
-    let message = '';
-    try {
-      const body = await res.json();
-      message = typeof body?.message === 'string' ? body.message : '';
-    } catch {
-      /* respuesta sin JSON: nos quedamos con el status */
-    }
-    throw new ContactError(res.status, message);
+    throw new ContactError(res.status, typeof res.body?.message === 'string' ? res.body.message : '');
   },
 };

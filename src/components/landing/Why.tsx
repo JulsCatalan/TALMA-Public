@@ -1,4 +1,3 @@
-// src/components/landing/Why.tsx
 // «Por qué»: lo que pasa cuando no hay un canal.
 import RevealText from './RevealText';
 import { Icon3D, Wrap } from './ui';

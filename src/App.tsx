@@ -1,7 +1,9 @@
-// src/App.tsx
 import { lazy, Suspense, useEffect, useLayoutEffect, useRef } from "react";
 import { BrowserRouter, Routes, Route, useLocation, useNavigationType } from "react-router-dom";
+import ErrorBoundary from "./components/shared/ErrorBoundary";
+import { isChannelPath } from "./components/shared/links";
 import { deferContentFocus } from "./components/shared/pendingFocus";
+import { markPageLoaded } from "./components/shared/staleReload";
 
 // Dos archivos de JS que no se cruzan: el sitio entero (SiteRoutes.tsx) y el
 // formulario de denuncias.
@@ -12,10 +14,7 @@ const channelPages = () => import("./pages/channelPages");
 const PublicComplaintForm = lazy(() => channelPages().then((m) => ({ default: m.PublicComplaintForm })));
 const PublicTrackingPage = lazy(() => channelPages().then((m) => ({ default: m.PublicTrackingPage })));
 
-/**
- * El scroll y el foco al cambiar de página. El router no hace ninguno de los
- * dos.
- */
+// El scroll y el foco al cambiar de página: el router no hace ninguno de los dos.
 const SCROLL_STORE = 'talma:scroll';
 const positions = new Map<string, number>(readStoredPositions());
 
@@ -24,11 +23,11 @@ function readStoredPositions(): [string, number][] {
   catch { return []; } // sin almacenamiento (modo privado): solo se pierde la recarga
 }
 
-/**
- * La clave de una entrada del historial. La primera carga no trae clave
- * propia:
- */
+/** La clave de una entrada del historial. La primera carga no trae clave propia (el router le pone `default` a todas): se le suma la ruta. */
 const entryKey = (key: string, pathname: string) => (key === 'default' ? `default:${pathname}` : key);
+
+/** Esas claves llevan la URL, y la de un canal dice de qué empresa es: no se guardan. */
+const persistable = (key: string) => !(key.startsWith('default:') && isChannelPath(key.slice(8)));
 
 /** La primera carga solo vuelve a su sitio si es una recarga o un «atrás» desde otra web. */
 const firstLoadRestores = () => {
@@ -51,7 +50,8 @@ function ScrollAndFocus() {
     // Un solo oyente; la entrada a la que se apunta la cambia el efecto de abajo.
     const onScroll = () => positions.set(current.current, window.scrollY);
     const onHide = () => {
-      try { sessionStorage.setItem(SCROLL_STORE, JSON.stringify(Object.fromEntries(positions))); } catch { /* ver arriba */ }
+      const kept = [...positions].filter(([key]) => persistable(key));
+      try { sessionStorage.setItem(SCROLL_STORE, JSON.stringify(Object.fromEntries(kept))); } catch { /* ver arriba */ }
     };
     window.addEventListener('scroll', onScroll, { passive: true });
     window.addEventListener('pagehide', onHide);
@@ -104,38 +104,58 @@ function ScrollAndFocus() {
   return null;
 }
 
-/**
- * La URL canónica de cada página. index.html trae `https://talmatech.com/`
- * fijo para todas, y en una SPA esa etiqueta es la misma en cada ruta:
- */
+/** La URL canónica de cada página: index.html trae la de la portada, y en una SPA esa etiqueta no cambia sola. */
 const SITE = 'https://talmatech.com';
 
 function CanonicalUrl() {
   const { pathname } = useLocation();
   useEffect(() => {
-    const path = pathname === '/' ? '/' : pathname.replace(/\/+$/, '');
-    document.querySelector('link[rel="canonical"]')?.setAttribute('href', SITE + path);
-    document.querySelector('meta[property="og:url"]')?.setAttribute('content', SITE + path);
+    const url = SITE + (pathname === '/' ? '/' : pathname.replace(/\/+$/, ''));
+    document.querySelector('link[rel="canonical"]')?.setAttribute('href', url);
+    document.querySelector('meta[property="og:url"]')?.setAttribute('content', url);
+    document.querySelector('meta[name="twitter:url"]')?.setAttribute('content', url);
   }, [pathname]);
+  return null;
+}
+
+/**
+ * Mientras llega el JS de la página. Aparece con retraso: si la página llega en
+ * menos de medio segundo, un indicador que se ve una décima es un parpadeo.
+ */
+function PageLoading() {
+  const channel = isChannelPath(useLocation().pathname);
+  return (
+    <div role="status" className="flex min-h-screen items-center justify-center">
+      <span aria-hidden="true" className="animate-appear-late">
+        <span className="block h-7 w-7 animate-spin rounded-full border-2 border-neutral-200 border-t-neutral-500 motion-reduce:animate-none" />
+      </span>
+      <span className="sr-only">Cargando…{channel && <span lang="en"> Loading…</span>}</span>
+    </div>
+  );
+}
+
+/** Dentro del mismo `Suspense` que las rutas: solo se monta cuando la página cargó de verdad. */
+function PageLoaded() {
+  useEffect(markPageLoaded, []);
   return null;
 }
 
 function App() {
   return (
-    <BrowserRouter>
-      <ScrollAndFocus />
-      <CanonicalUrl />
-      {/* Mientras llega el JS de la página no se pinta nada: es lo mismo que
-          pasaba antes mientras llegaba el JS entero, y un indicador de carga
-          que aparece una décima de segundo se ve como un parpadeo. */}
-      <Suspense fallback={null}>
-        <Routes>
-          <Route path="/canal/:slug" element={<PublicComplaintForm />} />
-          <Route path="/canal/:slug/seguimiento" element={<PublicTrackingPage />} />
-          <Route path="*" element={<SiteRoutes />} />
-        </Routes>
-      </Suspense>
-    </BrowserRouter>
+    <ErrorBoundary>
+      <BrowserRouter>
+        <ScrollAndFocus />
+        <CanonicalUrl />
+        <Suspense fallback={<PageLoading />}>
+          <PageLoaded />
+          <Routes>
+            <Route path="/canal/:slug" element={<PublicComplaintForm />} />
+            <Route path="/canal/:slug/seguimiento" element={<PublicTrackingPage />} />
+            <Route path="*" element={<SiteRoutes />} />
+          </Routes>
+        </Suspense>
+      </BrowserRouter>
+    </ErrorBoundary>
   );
 }
 

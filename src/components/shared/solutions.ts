@@ -1,4 +1,3 @@
-// src/components/shared/solutions.ts
 // Los giros de «Soluciones», en un solo sitio: el menú del navbar, el pie y
 // la página 404 los leen de aquí.
 export const SOLUTIONS = [

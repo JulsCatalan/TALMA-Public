@@ -1,5 +1,4 @@
-// src/components/landing/useCatalog.ts
-// El catálogo, pedido UNA vez por visita y compartido por todas las páginas.
+// El catálogo, pedido una vez por visita y compartido por todas las páginas.
 import { useEffect, useState } from 'react';
 import { packagesApi, type Catalog } from '../../api/packages.api';
 
@@ -17,7 +16,7 @@ function load(): Promise<Catalog> {
   return pending;
 }
 
-/** `catalog` es null mientras carga. `failed` es true si la API no contestó: */
+/** `catalog` es null mientras carga. `failed` es true si la API no contestó: se ofrece el correo en vez de precios. */
 export function useCatalog(): { catalog: Catalog | null; failed: boolean } {
   const [catalog, setCatalog] = useState<Catalog | null>(loaded);
   const [failed, setFailed] = useState(false);

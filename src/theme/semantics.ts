@@ -1,6 +1,5 @@
-// src/theme/semantics.ts
-// COLOR SEMÁNTICO DE LA LANDING — ESPEJO DEL PANEL La landing enseña el panel
-// (la maqueta del hero, el «cómo funciona», las pastillas de funciones).
+// Color semántico, espejo del de Cliente: la landing enseña el panel (el hero,
+// «Cómo funciona», las pastillas). Cada concepto lleva `hex` y `tag` juntos.
 
 export type Tone = {
   /** Etiqueta singular, para pastillas */

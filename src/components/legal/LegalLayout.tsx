@@ -1,10 +1,10 @@
-// src/components/legal/LegalLayout.tsx
 // El marco de las tres páginas legales (privacidad, términos y cookies), con
 // el mismo sistema visual que la landing.
 import { useEffect, useId, useState, type ReactNode } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import Footer from '../shared/Footer';
 import Navbar from '../shared/Navbar';
+import { usePageMeta } from '../shared/pageMeta';
 import RevealText from '../landing/RevealText';
 import { Wrap } from '../landing/ui';
 
@@ -76,15 +76,9 @@ export default function LegalLayout({ title, meta, sections, children }: {
   const [open, setOpen] = useState(false);
   const tocId = useId();
 
-  // El título de la pestaña del navegador sale del documento abierto, como en
-  // las demás páginas (PageShell).
-  useEffect(() => {
-    const doc = DOCS.find((d) => d.to === pathname);
-    if (!doc) return;
-    const before = document.title;
-    document.title = `${doc.label} | TALMA TECH`;
-    return () => { document.title = before; };
-  }, [pathname]);
+  // El título de la pestaña sale del documento abierto, como en las demás páginas.
+  const label = DOCS.find((d) => d.to === pathname)?.label ?? 'Legal';
+  usePageMeta(label, `${label} de TALMA TECH.`);
 
   return (
     <>
@@ -138,10 +132,8 @@ export default function LegalLayout({ title, meta, sections, children }: {
               </nav>
             </aside>
 
-            {/* Cada sección es un <div id> hijo directo: el separador se dibuja aquí para no tocar las páginas.
-                55ch: con el texto a 15.5 px, 74ch daban renglones de 92 a 96 caracteres
-                y 62ch todavía llegaban a 90 (medido el 25-nov-2026). Por encima de
-                ~80 el ojo pierde el inicio del siguiente; con 55ch el más largo es de 78. */}
+            {/* Cada sección es un <div id> hijo directo: el separador se dibuja aquí para no tocar
+                las páginas. 55ch deja el renglón más largo en 78 caracteres; pasando de ~80 el ojo se pierde. */}
             <div className="min-w-0 max-w-[55ch] [&>div]:scroll-mt-8 [&>div+div]:mt-12 [&>div+div]:border-t [&>div+div]:border-neutral-200 [&>div+div]:pt-12">
               {children}
             </div>

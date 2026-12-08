@@ -1,6 +1,5 @@
-// src/components/shared/Navbar.tsx
-// La comparten todas las páginas. Es fija (no sticky) porque las páginas
-// legales ya reservan su alto arriba; si cambia el alto (h-16).
+// La comparten todas las páginas del sitio. Es fija (no sticky) y mide h-16: si
+// cambia, cambian también el `scroll-padding-top` de index.css y el hueco de las legales.
 import { useEffect, useRef, useState } from 'react';
 import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
 import { Menu, X } from 'lucide-react';
@@ -9,7 +8,6 @@ import { openDemo } from '../landing/motion';
 import { LOGIN_URL, SHOW_ABOUT, SIGNUP_URL } from './links';
 import { SOLUTIONS } from './solutions';
 
-
 const top = 'cursor-pointer text-sm transition-colors hover:text-brand-blue';
 const topOn = 'text-brand-blue underline decoration-[1.5px] underline-offset-[9px]';
 
@@ -17,14 +15,15 @@ export default function Navbar() {
   const [open, setOpen] = useState(false);
   const [solOpen, setSolOpen] = useState(false);
   const solBtn = useRef<HTMLButtonElement>(null);
+  // El ratón encima abre Soluciones; mientras sigue encima, un clic no lo cierra.
+  const hovered = useRef(false);
   const menuBtn = useRef<HTMLButtonElement>(null);
   const location = useLocation();
   const navigate = useNavigate();
   const inSolutions = SOLUTIONS.some((s) => s.to === location.pathname);
 
-  // Bajar a /#seccion al llegar de otra página lo hace ScrollAndFocus (App.tsx),
-  // que es quien sabe si hay una posición que restaurar. Desde aquí no lo sabía,
-  // y al volver con «Atrás» pisaba la posición restaurada saltando al ancla.
+  // Bajar a /#seccion al llegar de otra página lo hace ScrollAndFocus (App.tsx):
+  // solo él sabe si hay una posición que restaurar.
 
   // Con el menú abierto en el celular, la página de atrás no debe moverse.
   useEffect(() => {
@@ -44,14 +43,26 @@ export default function Navbar() {
     return () => document.removeEventListener('keydown', onKey);
   }, [open]);
 
-  // Un clic fuera cierra el menú de Soluciones.
+  // Un clic fuera cierra Soluciones, y Escape también, esté donde esté el foco;
+  // el foco vuelve al botón solo si estaba dentro del menú.
   useEffect(() => {
     if (!solOpen) return;
+    const menu = () => solBtn.current?.parentElement;
     const onDown = (e: PointerEvent) => {
-      if (!solBtn.current?.parentElement?.contains(e.target as Node)) setSolOpen(false);
+      if (!menu()?.contains(e.target as Node)) setSolOpen(false);
+    };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape') return;
+      const inside = menu()?.contains(document.activeElement);
+      setSolOpen(false);
+      if (inside) solBtn.current?.focus();
     };
     document.addEventListener('pointerdown', onDown);
-    return () => document.removeEventListener('pointerdown', onDown);
+    document.addEventListener('keydown', onKey);
+    return () => {
+      document.removeEventListener('pointerdown', onDown);
+      document.removeEventListener('keydown', onKey);
+    };
   }, [solOpen]);
 
   // Toda página termina en el formulario de contacto, salvo las legales: ahí
@@ -85,20 +96,24 @@ export default function Navbar() {
         <nav aria-label="Principal" className="hidden items-center gap-6 lg:flex">
           <NavLink to="/producto" className={navClass}>Producto</NavLink>
 
-          <div className="group relative"
-            onKeyDown={(e) => { if (e.key === 'Escape' && solOpen) { setSolOpen(false); solBtn.current?.focus(); } }}
+          {/* Abierto por estado y no por `group-hover`: con el CSS, el ratón lo
+              enseñaba mientras `aria-expanded` decía que estaba cerrado. */}
+          <div className="relative"
+            onPointerEnter={(e) => { if (e.pointerType === 'mouse') { hovered.current = true; setSolOpen(true); } }}
+            onPointerLeave={(e) => { if (e.pointerType === 'mouse') { hovered.current = false; setSolOpen(false); } }}
             onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setSolOpen(false); }}>
-            <button ref={solBtn} type="button" aria-expanded={solOpen} aria-controls="menu-soluciones" onClick={() => setSolOpen((v) => !v)}
+            <button ref={solBtn} type="button" aria-expanded={solOpen} aria-controls="solutions-menu"
+              onClick={() => setSolOpen((v) => hovered.current || !v)}
               className={`${top} inline-flex items-center gap-1.5 ${inSolutions ? topOn : 'text-neutral-600'}`}>
               Soluciones
               <svg viewBox="0 0 10 10" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"
-                className={`h-2.5 w-2.5 transition-transform duration-300 ease-[cubic-bezier(.3,.9,.3,1)] group-hover:rotate-180 ${solOpen ? 'rotate-180' : ''}`}>
+                className={`h-2.5 w-2.5 transition-transform duration-300 ease-[cubic-bezier(.3,.9,.3,1)] ${solOpen ? 'rotate-180' : ''}`}>
                 <path d="M2 3.5 5 6.5 8 3.5" />
               </svg>
             </button>
             {/* El relleno superior une el botón con el menú: el ratón pasa de uno al otro sin cerrarlo. */}
-            <div id="menu-soluciones"
-              className={`absolute top-full left-1/2 -translate-x-1/2 pt-[22px] transition-[opacity,translate,visibility] duration-200 ease-[cubic-bezier(.3,.9,.3,1)] motion-reduce:transition-none group-hover:visible group-hover:translate-y-0 group-hover:opacity-100 ${solOpen ? 'visible translate-y-0 opacity-100' : 'invisible -translate-y-1.5 opacity-0'}`}>
+            <div id="solutions-menu"
+              className={`absolute top-full left-1/2 -translate-x-1/2 pt-[22px] transition-[opacity,translate,visibility] duration-200 ease-[cubic-bezier(.3,.9,.3,1)] motion-reduce:transition-none ${solOpen ? 'visible translate-y-0 opacity-100' : 'invisible -translate-y-1.5 opacity-0'}`}>
               <div className="grid w-[320px] gap-0.5 rounded-2xl border border-neutral-200 bg-white p-2 shadow-[0_30px_60px_-30px_rgba(0,45,86,.4)]">
                 {SOLUTIONS.map((s) => (
                   <NavLink key={s.to} to={s.to} onClick={() => setSolOpen(false)}
@@ -128,7 +143,7 @@ export default function Navbar() {
             Agendar una demo
           </button>
           {/* Se ve de 36 px, pero el `before` lo lleva a 44 para el dedo sin cambiar el dibujo. */}
-          <button ref={menuBtn} type="button" onClick={() => setOpen((v) => !v)} aria-expanded={open} aria-controls="menu-movil"
+          <button ref={menuBtn} type="button" onClick={() => setOpen((v) => !v)} aria-expanded={open} aria-controls="mobile-menu"
             aria-label={open ? 'Cerrar menú' : 'Abrir menú'}
             className="relative grid h-9 w-9 cursor-pointer place-items-center rounded-md border border-neutral-200 text-neutral-700 before:absolute before:-inset-1 lg:hidden">
             {open ? <X className="h-4.5 w-4.5" /> : <Menu className="h-4.5 w-4.5" />}
@@ -136,18 +151,14 @@ export default function Navbar() {
         </div>
       </div>
 
-      {/* Se abre con CSS (filas de 0fr a 1fr), como el índice de las páginas
-          legales. Antes lo animaba framer-motion, que solo se usaba aquí y pesaba
-          más que todo el resto del sitio junto. Cerrado, `inert` lo saca del
-          teclado e `invisible` del árbol de accesibilidad; la visibilidad entra
-          en la transición para que se oculte al TERMINAR de cerrarse. */}
-      <div id="menu-movil" inert={!open}
+      {/* Se abre con CSS (filas de 0fr a 1fr). Cerrado, `inert` lo saca del
+          teclado e `invisible` de los lectores de pantalla; la visibilidad va en
+          la transición para que se oculte al terminar de cerrarse. */}
+      <div id="mobile-menu" inert={!open}
         className={`grid transition-[grid-template-rows,opacity,visibility] duration-300 ease-[cubic-bezier(.16,1,.3,1)] motion-reduce:transition-none lg:hidden ${open ? 'visible grid-rows-[1fr] opacity-100' : 'invisible grid-rows-[0fr] opacity-0'}`}>
         <div className="min-h-0 overflow-hidden">
-          {/* Con tope de alto y su propio scroll: abierto mide unos 620 px, y con
-              el teléfono de lado (o un iPhone SE con la barra del navegador) lo
-              de abajo —iniciar sesión, crear cuenta, la demo— no se alcanzaba,
-              porque la página de atrás está bloqueada. */}
+          {/* Con su propio scroll: abierto mide unos 620 px, y con el teléfono de
+              lado no se llegaba a la demo (la página de atrás está bloqueada). */}
           <div className="max-h-[calc(100dvh-4rem)] overflow-y-auto overscroll-contain border-t border-neutral-200 bg-white">
                 <nav aria-label="Principal" className="mx-auto max-w-7xl px-4 pt-2 pb-6 sm:px-6">
                   <MobileLink to="/producto" onGo={() => setOpen(false)}>Producto</MobileLink>

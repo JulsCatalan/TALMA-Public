@@ -1,11 +1,12 @@
-// src/components/landing/blocks.tsx
-// LAS PIEZAS DE LAS PÁGINAS NUEVAS (Producto, Precios, Escuelas, Empresas.
-import { useEffect, type ReactNode } from 'react';
+// Las piezas con que se arman las páginas del navbar (Producto, Precios y los
+// giros): las mismas de la landing, para que se parezcan a ella.
+import { type ReactNode } from 'react';
 import type { Org } from './Audience';
 import { Link } from 'react-router-dom';
 import type { Tone } from '../../theme/semantics';
 import Footer from '../shared/Footer';
 import Navbar from '../shared/Navbar';
+import { usePageMeta } from '../shared/pageMeta';
 import Contact from './Contact';
 import { openDemo } from './motion';
 import RevealText from './RevealText';
@@ -20,15 +21,9 @@ export const H2 = 'font-display text-[clamp(34px,5vw,68px)] leading-[1.02] font-
  * El marco de cada página: navbar, el contenido y, al final, el mismo cierre
  * con formulario de contacto que la landing.
  */
-export function PageShell({ title, children }: { title: string; children: ReactNode }) {
+export function PageShell({ title, description, children }: { title: string; description?: string; children: ReactNode }) {
   const { catalog } = useCatalog();
-
-  // El título de la pestaña; al salir vuelve al de la landing (index.html).
-  useEffect(() => {
-    const before = document.title;
-    document.title = `${title} | TALMA TECH`;
-    return () => { document.title = before; };
-  }, [title]);
+  usePageMeta(title, description);
 
   return (
     <>
@@ -80,10 +75,7 @@ function HeroActions({ className = '' }: { className?: string }) {
   );
 }
 
-/**
- * El arranque de una página. Es el hero de la landing sin su alto de pantalla
- * completa:
- */
+/** El arranque de una página: el hero de la landing, sin su alto de pantalla completa. */
 export function PageHero({ title, lead, visual, layout = 'split' }: { title: string; lead: string; visual: ReactNode; layout?: 'split' | 'stacked' }) {
   const caption = <p className="mt-2.5 text-right text-xs text-neutral-600">Datos de ejemplo</p>; // 600: sobre el degradado, el 500 se quedaba en 4.3:1
   return (
@@ -143,15 +135,12 @@ export function Cells({ cols = 3, children }: { cols?: 2 | 3 | 4; children: Reac
   return <div className={`grid gap-4 sm:grid-cols-2 ${lg}`}>{children}</div>;
 }
 
-/* ── Composiciones para variar el ritmo (22-nov-2026) ─────────────────────
-   Juls: las páginas se veían todas iguales («variedad en 2, debería ser 4»).
-   Casi todas las secciones eran un título grande y una rejilla de tarjetas
-   del mismo tamaño. Estas tres piezas cambian la COMPOSICIÓN y dejan igual
-   todo lo demás: tipos de letra, colores, márgenes e iconos. */
+// Para variar el ritmo: casi todas las secciones eran un título y una rejilla de
+// tarjetas iguales. Estas piezas cambian la composición; letra, color y márgenes no.
 
 export type CaseItem = { tag: Tone; title: string; text: string };
 
-/** Los casos como filas con una línea entre ellas, no como tarjetas: */
+/** Los casos como filas con una línea entre ellas, no como tarjetas. */
 export function CaseList({ cases, dark = false }: { cases: CaseItem[]; dark?: boolean }) {
   return (
     <ul className={`border-b ${dark ? 'border-white/20' : 'border-neutral-200'}`}>

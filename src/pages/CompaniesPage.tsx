@@ -1,6 +1,4 @@
-// src/pages/CompaniesPage.tsx
-// SOLUCIONES · EMPRESAS · ronda 3 de la maqueta, aprobada por Juls el
-// 22-nov-2026 La compra de una empresa es reactiva:
+// Soluciones: empresas.
 import { Cell, Cells, PageHero, PageShell, Section, SectionHead } from '../components/landing/blocks';
 import { WhoGrid, type Org } from '../components/landing/Audience';
 import { LawTable } from '../components/landing/Compliance';
@@ -26,7 +24,8 @@ const PEOPLE: Org[] = [
 
 export default function CompaniesPage() {
   return (
-    <PageShell title="Empresas">
+    <PageShell title="Empresas"
+      description="Su personal, sus clientes y sus proveedores reportan desde el mismo enlace. Recursos Humanos atiende cada caso y queda el registro de cómo se resolvió.">
       <PageHero title="El canal confidencial que pide la NOM-035."
         lead="Su personal, sus clientes y sus proveedores reportan desde el mismo enlace. Recursos Humanos atiende cada caso y queda el registro de cómo se resolvió."
         visual={

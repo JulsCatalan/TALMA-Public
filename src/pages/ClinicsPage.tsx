@@ -1,6 +1,4 @@
-// src/pages/ClinicsPage.tsx
-// SOLUCIONES · CLÍNICAS Y HOSPITALES · 22-nov-2026 Juls pidió cuatro giros en
-// Soluciones:
+// Soluciones: clínicas y hospitales.
 import { CaseList, PageHero, PageShell, PeopleRow, Section, SectionHead, StickySplit, type CaseItem } from '../components/landing/blocks';
 import type { Org } from '../components/landing/Audience';
 import { LawTable } from '../components/landing/Compliance';
@@ -32,7 +30,8 @@ const CASES: CaseItem[] = [
 
 export default function ClinicsPage() {
   return (
-    <PageShell title="Clínicas y hospitales">
+    <PageShell title="Clínicas y hospitales"
+      description="Pacientes, familiares y personal reportan desde un enlace o el QR de la sala de espera, sin crear una cuenta.">
       <PageHero layout="stacked" title="Que cada queja de un paciente tenga respuesta."
         lead="Pacientes, familiares y personal reportan desde un enlace o el QR de la sala de espera, sin crear una cuenta. La dirección ve cada caso con fecha, responsable y respuesta."
         visual={

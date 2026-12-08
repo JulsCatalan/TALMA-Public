@@ -1,6 +1,4 @@
-// src/pages/ProductPage.tsx
-// PRODUCTO · ronda 3 de la maqueta de páginas, aprobada por Juls el
-// 22-nov-2026 Ordenada por quién usa TALMA:
+// Producto, ordenada por quién usa TALMA: quien reporta, quien atiende y la dirección.
 import { Link } from 'react-router-dom';
 import { since, sinceText } from '../components/landing/format';
 import { Cell, Cells, PageHero, PageShell, Section, SectionHead } from '../components/landing/blocks';
@@ -45,7 +43,8 @@ export default function ProductPage() {
   const mailFrom = since(catalog, 'email_notifications');
 
   return (
-    <PageShell title="Producto">
+    <PageShell title="Producto"
+      description="Quien reporta lo hace desde su celular y sin cuenta. Su equipo recibe cada caso ordenado y deja registro de cada paso. La dirección ve qué pasa y puede demostrar que se atendió.">
       <PageHero title="Del reporte al cierre, en un solo lugar."
         lead="Quien reporta lo hace desde su celular y sin cuenta. Su equipo recibe cada caso ordenado y deja registro de cada paso. La dirección ve qué pasa y puede demostrar que se atendió."
         visual={<HeroVisual />} />
