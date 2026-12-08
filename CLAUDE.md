@@ -15,8 +15,8 @@ comunes.
 React + Vite + Tailwind v4 + GSAP · src/
   SiteRoutes.tsx  todas las páginas del sitio, en un solo archivo de JS (App.tsx carga aparte el formulario)
   pages/       HomePage (solo compone) · PublicComplaintForm · PublicTrackingPage · About · Privacy · Terms · Cookies · NotFound · las del navbar
-  components/  shared/ (Navbar, Footer) · landing/ (una sección por fichero) · channel/ (el marco del formulario y la consulta)
-  api/         http.ts · channel.api.ts · complaint.api.ts · packages.api.ts · contact.api.ts
+  components/  shared/ (Navbar, Footer, ErrorBoundary, pageMeta…) · landing/ (una sección por fichero) · channel/ (el marco del formulario y la consulta, sus textos y sus errores)
+  api/         http.ts · channel.api.ts · complaint.api.ts · packages.api.ts · contact.api.ts · files.ts (reglas de adjuntos)
   theme/       semantics.ts (espejo del de Cliente: estado, prioridad, tipo)
 ```
 
@@ -34,6 +34,32 @@ falta otro puerto, hay que añadirlo también a `allowedOrigins` en
 >
 > **No hacer `stash drop`:** el `stash@{0}` es el respaldo de antes del rediseño.
 > Antes de tocar nada, mira `git status` y `git diff`.
+
+> **6-dic-2026:** la auditoría de las tres plataformas está **sin commitear**
+> en `develop` (61 ficheros cambiados, 3 de ellos borrados, y 8 nuevos).
+> `main` sigue en `6c4970c` (29-nov): nada de esto está desplegado. Ver
+> §«6-dic-2026 · Auditoría de las tres plataformas».
+
+## ⚠️ Antes de `npm run dev`: el `.env` apunta a la API de PRODUCCIÓN
+
+Medido el 6-dic-2026. `VITE_API_URL` del `.env` local es la API desplegada de
+Cliente, no la del 3000. **No se tocó el `.env`.**
+
+- **Hoy falla en vez de escribir**: el CORS de producción rechaza
+  `localhost:5175` (500; desde `talmatech.com`, 200). Por eso en local no salen
+  precios y el canal dice «No pudimos cargar el canal». **Esa es la única barrera**: si
+  producción llegara a admitir ese origen, cada envío desde local crearía un
+  registro en la base que sirve producción y mandaría correos reales a la empresa.
+- **Para trabajar en local**: un `.env.development` (git lo ignora) con
+  `VITE_API_URL=http://localhost:3000/api` y Cliente levantado en el 3000.
+  Vite lo lee solo con `npm run dev`, no al compilar. **`.env.local` no**: Vite
+  también lo lee en `npm run build`. Cambiar el propio `.env` es la otra
+  opción, y la decide Juls.
+- **Ni así se está aislado**: el `.env` de Cliente apunta a la base de testing
+  (…qlltoz), que según el 26-nov es también la que sirve producción, y Cliente
+  manda correos de verdad por SES también en local. Un envío de prueba
+  necesita base y correo falsos, como el sandbox de la auditoría, que no está
+  en el repo.
 
 ---
 
@@ -100,9 +126,9 @@ del servidor**: «Recibimos demasiados envíos desde su conexión. Espere un
 momento y vuelva a intentarlo», con su pareja en inglés. El del servidor tutea,
 porque lo comparte con el panel, y llega en un solo idioma. Juls: «debiese ser
 como "espere un momento"». Lo mismo con la red caída: texto propio, y dice que
-lo escrito sigue ahí. Los demás errores (un campo inválido, un archivo
-rechazado) siguen mostrando el detalle del servidor (`SubmitError` en
-`complaint.api.ts`). **Desde el 25-nov los errores del envío salen junto al
+lo escrito sigue ahí. Los demás errores se traducen por su `error_code`
+(`components/channel/errors.ts`, ES y EN); un código que no se conoce enseña el
+`message` del servidor tal cual. **Desde el 25-nov los errores del envío salen junto al
 botón**, no en un aviso arriba a la derecha (en el celular quedaba fuera de la
 vista), y el formulario ya no usa `react-hot-toast`: se quitó del proyecto.
 
@@ -197,7 +223,7 @@ contacto. Lo que **no** hace es inventar una cifra: un precio equivocado en
 la portada es peor que ninguno, porque lo que se cobra después no coincide
 con lo prometido.
 
-**`tier_name` se traduce en el cliente** (`nombrePlan`), igual que en el
+**`tier_name` se traduce en el cliente** (`planName`), igual que en el
 panel. Los valores siguen en inglés en la base, de la que tiran los otros dos
 repos.
 
@@ -233,11 +259,11 @@ elegía un PDF, esperaba a que subiera entero, y el servidor se lo rechazaba al
 final. Es el peor momento posible para decir que no, y a la persona que menos
 margen tiene para insistir.
 
-Por eso, si la lista llegara vacía, se cae a **`TIPOS_DE_RESPALDO`** y no a
-«todo». Ese respaldo es un espejo de `src/utils/fileTypes.js` del backend
-(comprobado que coincide exactamente con `tiposEfectivos(null)`: las mismas 18
-formas). **No autoriza nada** —el servidor sigue validando MIME, extensión y
-los primeros bytes— pero evita ofrecer lo que va a ser rechazado.
+Por eso, si la lista llegara vacía, se cae a **la lista del sistema** y no a
+«todo». Vive en `src/api/files.ts`, espejo de `src/utils/fileTypes.js` del
+backend con sus alias (`audio/x-m4a`, `.opus`, `.heif`, sin tipo…). **No autoriza
+nada** —el servidor sigue validando MIME, extensión y los primeros bytes— pero
+evita ofrecer lo que va a ser rechazado.
 
 **Y el tamaño es el MENOR de dos**, no uno: el que puso el cliente para su
 canal y el de la familia del archivo. Comprobando solo el del canal, un video
@@ -289,7 +315,7 @@ le pasó a la sesión de Cliente, que lo verificó y arregló lo suyo.
   del celular mandaba el reporte a medias.
 - **Soltar un archivo** en la zona lo adjunta; fuera de ella, ya no lo abre el
   navegador (se perdía lo escrito).
-- **Los archivos se validan antes de subir**: tipo Y extensión (`EXTENSIONS`,
+- **Los archivos se validan antes de subir**: tipo Y extensión (`api/files.ts`,
   espejo de `fileTypes.js`), tamaño por familia, duplicados, y tope de **10**
   (lo que acepta multer, aunque el canal diga hasta 20). Los rechazos salen
   junto a la zona y ya no tiran toda la selección. `max_file_size_mb` en null
@@ -339,7 +365,8 @@ con los metadatos quitados por el servidor.
 
 ## Pendientes
 
-- **Commitear lo que hay suelto**, cuando Juls lo revise. Ya está en `develop`.
+- **Commitear la auditoría del 6-dic-2026** (§«6-dic-2026 · Auditoría…», abajo),
+  cuando Juls la revise. Está en `develop`, sin commitear.
 - **Para desplegar las páginas del navbar** (ver su sección, abajo): el texto
   de Nosotros, la revisión del abogado de `laws.ts` y el catálogo nuevo en
   producción.
@@ -347,7 +374,8 @@ con los metadatos quitados por el servidor.
   10-nov** y está limpia — 0 empresas, así que **no existe ningún canal
   público**. La sección de precios SÍ funciona (los 6 planes están
   sembrados), pero para abrir `/canal/:slug` hay que sembrar primero:
-  `cd ../TALMA-Cliente && npm run seed`.
+  `cd ../TALMA-Cliente && npm run seed`. *(Desactualizado: el 26-nov
+  `empresa-demo` ya existía en esa base; ver el punto siguiente.)*
 - ✅ **Desplegado el 26-nov-2026**, después de Cliente (`5e7ea18`: consulta por
   código y catálogo nuevo; `bdbe600`: el contacto). **Comprobado en
   `talmatech.com` ya publicado**, con la API real: las 11 páginas sin errores ni
@@ -375,9 +403,10 @@ con los metadatos quitados por el servidor.
     se rompía el archivo), y en MP4/MOV puede quedar una copia dentro de
     `mdat`. WebM, AVI, WAV, MP3 y OGG tampoco se limpian.
 - **Decisiones que dejó la auditoría del 25-nov** (todas de Juls):
-  1. **Las respuestas a las preguntas propias de la empresa no se guardan.** El
-     formulario las manda y el backend las descarta: `complaints` no tiene
-     columna. Migración en Cliente, o esconder ese paso hasta tenerla.
+  1. ~~**Las respuestas a las preguntas propias de la empresa no se guardan.**~~
+     El servidor nuevo de Cliente las guarda, con la pregunta tal como estaba ese
+     día. En anónimo el formulario las borra al marcar la casilla (podían delatar)
+     y lo avisa.
   2. **Cabeceras de seguridad** (CSP, `frame-ancestors`, HSTS…): van en el
      hosting, no en el código.
   3. **Las fuentes de Google en `/canal`** le dan la IP de quien denuncia a
@@ -398,6 +427,92 @@ con los metadatos quitados por el servidor.
 
 ---
 
+## 6-dic-2026 · Auditoría de las tres plataformas (formulario y sitio)
+
+Lo de Public del Informe 4; lo del backend lo llevó la sesión de Cliente.
+**Sin commitear** en `develop`. Lo que es decisión de Juls va al final y no se tocó.
+
+### El formulario y la consulta
+
+- **El formulario habla con el servidor nuevo**: traduce por `error_code` y cae
+  al `message` si no conoce el código. Validación propia (`noValidate`), con el
+  error debajo de cada campo y el foco en el primero.
+- **Adjuntos** (`api/files.ts`): tope por familia y por canal, alias de MIME y
+  tipo por extensión; al enviar, cada archivo va con su tipo canónico.
+- **Envío** (`complaint.api.ts`): se corta si la subida deja de avanzar 90 s (no
+  hay tope total), se puede cancelar mientras sube, y si se cortó después de
+  subir dice que **puede que ya se haya recibido**. «No cierre…» y el aviso del
+  navegador al cerrar duran todo el envío.
+- **Anónimo**: al marcarlo se borran las respuestas a las preguntas de la empresa.
+- **Confirmación**: «Terminar» limpia la pantalla y el código; el título de la
+  pestaña es el mismo en formulario, confirmación y consulta («Canal de X»).
+- `ErrorBoundary` (recarga sola una vez si falta JS de otra versión), `<noscript>`,
+  `noindex` del canal desde index.html, descripción por página (`shared/pageMeta.ts`).
+- **Menos callejones**: el slug se pasa a minúsculas (en mayúsculas daba «no
+  encontrado»); si la empresa apagó todas sus categorías o tipos, el campo no
+  sale y el registro va como «otro» (`other_crime`, `other`), en vez de un
+  `select` obligatorio vacío; la consulta cancela la petición vieja si se
+  cambió el código.
+- Lo que escribe la empresa (título, bienvenida, sus preguntas) va con
+  `lang="es"` aunque la página esté en inglés, para que el lector de pantalla
+  lo pronuncie bien. La barra de subida es un `progressbar` con valores.
+- La posición de scroll de una página de canal ya no se guarda en
+  `sessionStorage`: la clave llevaba la URL, y la URL dice de qué empresa es.
+- Las peticiones de `api/http.ts` tienen tope de tiempo: 30 s, y el catálogo
+  10 s. La subida del envío va aparte (punto «Envío», arriba).
+- **Un solo patrón de correo** (`shared/email.ts`), el que valida el servidor;
+  el del contacto era el laxo.
+
+### El sitio
+
+- **Menú «Soluciones»**: se abre por estado (con `group-hover`, el ratón lo
+  enseñaba mientras `aria-expanded` decía que estaba cerrado) y Escape lo
+  cierra esté donde esté el foco.
+- Las tablas de normas y de permisos llevan `scope` y encabezado de fila
+  (la de Precios ya lo tenía y ganó uno de columna).
+- Mientras llega el JS de una página sale un indicador, con retraso para que
+  no parpadee.
+- Fuera lo muerto: `App.css`, `assets/react.svg` y `public/brand/logo-icon.svg`.
+- `theme/semantics.ts`: estado, prioridad y tipo con las mismas etiquetas, hex
+  y clases que Cliente. Es un subconjunto: no trae `archived` ni `plural`.
+
+### Verificado
+
+- `npm run build` y `npm run lint` en verde (vueltos a correr el 6-dic). Public
+  no tiene pruebas.
+- En el sandbox de la auditoría, a ~500 px: un **envío anónimo real** (201,
+  folio EMP-2026-0053) quedó guardado **sin nombre, correo, teléfono, IP ni
+  user agent**; los dos avisos se quedaron en el correo falso, y la consulta
+  con su código funciona.
+- **11 páginas del sitio: 0 errores de consola y ningún desborde horizontal.**
+- El `.env` local apunta a producción: ver ⚠️ arriba.
+
+### Decisiones de Juls (sin tocar)
+
+Lo que el sitio promete y el producto no hace. Son textos, no código:
+
+1. **PDF por caso**: «el expediente sale en PDF» (`HowItWorks`, `Features`,
+   `ProductPage`), y no existe.
+2. **FAQ**: «Solo los usuarios que usted invite» ven los reportes; el equipo de
+   TALMA los ve todos desde Admin.
+3. **Usuario estándar**: «Ver y atender registros» (`Features`), pero comentar
+   o cambiar el estado o la prioridad le da 403.
+4. **«Responsable» o asignado** en maquetas y textos (Cómo funciona, Producto,
+   los giros, Asesoría): el panel de Cliente no asigna.
+5. **«Varias familias piden…»** (Asesoría y giros): las gráficas no enseñan la
+   sugerencia más repetida.
+6. **Seguridad**: «sin datos de quien lo envió» no es cierto en un reporte
+   identificado.
+7. **«Cuatro estados»** (Producto y la maqueta del panel): son cinco.
+8. **Solo el abogado**: Términos y Privacidad (Privacidad nombra a Hostinger).
+9. **Nota de voz de WhatsApp** (`.opus`, `audio/ogg`): el formulario la
+   reconoce, pero no está en la lista de fábrica del canal (`db.txt` de
+   Cliente); la de iPhone (`.m4a`) sí. Añadirla es migración + `db.txt`.
+
+Siguen abiertas las del 25-nov (ver «Pendientes»): cabeceras en el hosting,
+Google Fonts en `/canal`, los «14 días gratis» a mano, la consulta con el canal
+apagado, la privacidad en el contacto y C1.
+
 ## Antes de dar algo por terminado
 
 `npm run build` verde y **comprobado en el navegador**, incluido a 500 px.
@@ -406,13 +521,17 @@ Aquí no hay tests.
 Y para el formulario, una comprobación que no se salta: **enviar uno de
 verdad en anónimo** y confirmar que no viaja ni el nombre ni el correo.
 
+> **6-dic-2026:** también `npm run lint`. Y ese envío, contra una API con base
+> y correo de prueba, **nunca contra producción**: ver ⚠️ arriba, sobre el `.env`.
+
 ## El código en inglés, el contenido en español (9-nov-2026)
 
 `sinAsesoria`/`conAsesoria` → `withoutLegalAdvisory`/`withLegalAdvisory`,
 `cargandoPlanes` → `loadingPlans`, `topeDe` → `limitFor`,
 `TIPOS_DE_RESPALDO` → `FALLBACK_FILE_TYPES`, y las claves de
 `file_size_limits_mb` pasaron a `image|video|audio` para cuadrar con lo que
-manda el canal de Cliente.
+manda el canal de Cliente. *(6-dic-2026: `limitFor` y `FALLBACK_FILE_TYPES` ya
+no existen; las reglas de adjuntos viven en `api/files.ts`.)*
 
 **Las anclas NO cambiaron** (`id="precios"`, `href="#precios"`): son URL que
 se comparten y que el visitante ve.
@@ -428,8 +547,8 @@ se comparten y que el visitante ve.
 
 ## El rediseño de la landing (18-nov-2026)
 
-Aprobado por Juls en la ronda 7 de un artefacto comparativo. Está en la rama
-`develop`, **sin commitear**. Antes de tocar nada se respaldó:
+Aprobado por Juls en la ronda 7 de un artefacto comparativo; commiteado y
+desplegado el 26-nov. Antes de tocar nada se respaldó:
 
 - `stash@{0}` «respaldo antes del rediseño de la landing, 18-nov-2026»: los
   10 ficheros versionados que ya estaban modificados. **No hacer `stash drop`.**
@@ -461,9 +580,8 @@ Todo respeta «reducir movimiento».
    Estándar») sale solo en desarrollo, con su aviso. En producción no sale
    hasta que `FINE.sourceUrl` tenga el enlace al art. 994 de la LFT.
 3. **La tabla de normas** (`Compliance.tsx`) necesita la revisión del abogado.
-4. **`POST /contact-requests`** está en Cliente desde `f1b6992` (25-nov-2026),
-   pero su tabla (`contact_requests`) necesita una migración que corre Juls: sin
-   ella, un envío válido da 500. Si falla, el formulario lo dice y ofrece
+4. **`POST /contact-requests`** está en Cliente desde `f1b6992` (25-nov-2026)
+   y en producción contesta 201 (comprobado el 26-nov). Si falla, el formulario lo dice y ofrece
    `contacto@`. Lo que manda está tipado en `contact.api.ts`; como pregunta NO
    manda los campos de demo. Los `maxLength` son los topes del servidor
    (`CONTACT_LIMITS`), y `website` es un señuelo para bots: fuera de pantalla,
@@ -548,8 +666,10 @@ sección de precios enseña su respaldo (el correo de contacto). Para ver
 precios hay que apuntarlo a la API local de Cliente (puerto 3000), por
 ejemplo en un `.env.local`.
 
-**Textos que cambiaron respecto a la maqueta**, con el motivo en el
-comentario de cabecera de `PricingPage.tsx`: la prueba de Profesional se
+> **6-dic-2026:** mejor `.env.development`, que Vite no lee al compilar;
+> `.env.local` sí. Y antes de enviar nada desde local, ver ⚠️ arriba.
+
+**Textos que cambiaron respecto a la maqueta**: la prueba de Profesional se
 convierte sola en cobro el día 15 (la maqueta decía que seguía en Gratis);
 no se menciona el CFDI; y no se dice qué pasa al subir de plan, porque los
 Términos y Stripe (`always_invoice`) no dicen lo mismo.

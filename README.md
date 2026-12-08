@@ -18,6 +18,18 @@ npm run dev     # :5175
 
 El backend de Cliente tiene que estar corriendo en `:3000`.
 
+> **⚠️ 6-dic-2026 · el `.env` local apunta `VITE_API_URL` a la API de
+> PRODUCCIÓN, no al `:3000`.** Hoy el CORS de producción rechaza
+> `localhost:5175`, así que en local no cargan ni los precios ni el canal. Si
+> algún día lo admitiera, cada envío desde local crearía un registro en la base
+> que sirve producción y mandaría correos reales.
+>
+> Para trabajar en local: un **`.env.development`** con
+> `VITE_API_URL=http://localhost:3000/api`. Git lo ignora y Vite solo lo lee con
+> `npm run dev`, no al compilar (un `.env.local`, en cambio, también entra en
+> el build). Ojo: la API local de Cliente escribe en la base de testing y manda
+> correos de verdad. Detalle en `CLAUDE.md`.
+
 > **El puerto está fijado con `strictPort` a propósito.** Vite, si encuentra
 > el puerto ocupado, se mueve solo al siguiente libre — y entonces el origen
 > deja de coincidir con `allowedOrigins` de
@@ -38,8 +50,12 @@ El backend de Cliente tiene que estar corriendo en `:3000`.
 | Ruta | Qué es |
 |---|---|
 | `/` | Landing: producto, precios, contacto |
-| `/nosotros` · `/terminos` · `/privacidad` · `/cookies` | Páginas legales |
+| `/producto` · `/precios` | Las páginas del navbar |
+| `/escuelas` · `/empresas` · `/clinicas-y-hospitales` · `/hoteles-y-restaurantes` | Los giros de «Soluciones» |
+| `/terminos` · `/privacidad` · `/cookies` | Páginas legales |
+| `/nosotros` | Oculta en producción hasta que tenga su texto (`SHOW_ABOUT`) |
 | `/canal/:slug` | **El formulario público de denuncias** de una empresa |
+| `/canal/:slug/seguimiento` | La consulta de un caso por su código de seguimiento |
 
 ### El formulario público
 
@@ -49,7 +65,8 @@ identificada, así que hay dos cosas que no son cosméticas:
 - **Al marcar «enviar de forma anónima», los campos de nombre y correo
   SALEN DEL DOM.** No se ocultan con CSS: un campo oculto sigue existiendo y
   sigue enviándose. Quien promete anonimato no puede tener el nombre
-  guardado en el formulario.
+  guardado en el formulario. Desde el 6-dic-2026 también se borran las
+  respuestas a las preguntas propias de la empresa, que podían delatar.
 - **La promesa del código de seguimiento se hace ANTES de enviar.** Quien
   duda está calculando si va a perder el hilo de su caso; decírselo en la
   pantalla de confirmación es decírselo cuando ya no sirve para decidir.
@@ -80,7 +97,7 @@ contacto. Lo que **no** hace es inventar una cifra. Un precio equivocado en
 la portada es peor que ninguno, porque lo que se cobra después no coincide
 con lo prometido.
 
-`tier_name` se traduce en el cliente (`nombrePlan`), igual que en el panel:
+`tier_name` se traduce en el cliente (`planName`), igual que en el panel:
 los valores siguen en inglés en la base, de la que tiran los otros dos
 repos.
 
@@ -92,14 +109,14 @@ repos.
 VITE_API_URL=http://localhost:3000/api
 ```
 
-**En producción se deja sin definir.** Cae a `/api` relativo, que es lo
-correcto cuando el mismo origen sirve las dos cosas.
+En local, en `.env.development` (ver ⚠️ en «Arrancar»).
 
-> **⚠️ Vite sustituye las `VITE_*` al COMPILAR, no al arrancar.** Una
-> variable que no esté presente *durante el build* desaparece para siempre, y
-> el fallo es **silencioso**: no hay error, la cosa simplemente no funciona.
-> Por eso aquí no hay ninguna configuración que de verdad importe metida en
-> una `VITE_`.
+**En producción también hay que definirla**: la API vive en otro dominio
+(el de Cliente), y sin ella cae a `/api` relativo, que en este sitio no existe.
+
+> **⚠️ Vite sustituye las `VITE_*` al COMPILAR, no al arrancar.** Si
+> `VITE_API_URL` no está presente *durante el build*, el sitio sale sin precios
+> y el canal sin poder cargar, y el fallo es **silencioso**.
 
 ---
 
